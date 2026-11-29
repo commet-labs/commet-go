@@ -20,7 +20,7 @@ import (
 
 const version = "9.13.0"
 
-const baseURL = "https://commet.co"
+const productionBaseURL = "https://commet.co"
 
 const APIVersion = "2026-08-27"
 
@@ -45,14 +45,14 @@ type httpClient struct {
 	lastRequestMetrics *requestMetrics
 }
 
-func newHTTPClient(apiKey string, apiVersion string, timeout time.Duration, retries int, telemetry bool, debug bool, customHTTPClient *http.Client) *httpClient {
+func newHTTPClient(origin string, apiKey string, apiVersion string, timeout time.Duration, retries int, telemetry bool, debug bool, customHTTPClient *http.Client) *httpClient {
 	client := customHTTPClient
 	if client == nil {
 		client = &http.Client{}
 	}
 	return &httpClient{
 		client:           client,
-		baseURL:          baseURL + "/api/v1",
+		baseURL:          origin + "/api/v1",
 		apiKey:           apiKey,
 		apiVersion:       apiVersion,
 		maxRetries:       retries,
