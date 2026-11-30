@@ -66,3 +66,27 @@ func TestNewClient(t *testing.T) {
 		})
 	}
 }
+
+func TestResolveBaseURLPrefersTheOptionThenTheEnvironmentThenProduction(t *testing.T) {
+	t.Setenv("COMMET_BASE_URL", "http://localhost:3015/")
+
+	fromOption, err := resolveBaseURL("http://127.0.0.1:4000/ignored")
+	if err != nil || fromOption != "http://127.0.0.1:4000" {
+		t.Fatalf("option: got %q, %v", fromOption, err)
+	}
+
+	fromEnvironment, err := resolveBaseURL("")
+	if err != nil || fromEnvironment != "http://localhost:3015" {
+		t.Fatalf("environment: got %q, %v", fromEnvironment, err)
+	}
+
+	t.Setenv("COMMET_BASE_URL", "")
+	production, err := resolveBaseURL("")
+	if err != nil || production != "https://commet.co" {
+		t.Fatalf("production: got %q, %v", production, err)
+	}
+
+	if _, err := resolveBaseURL("localhost:3015"); err == nil {
+		t.Fatal("a value without scheme and host must be rejected")
+	}
+}
