@@ -33,8 +33,10 @@ Replace reusable offer terms. Existing applications keep their immutable accepte
 - `Phases` (`[]UpdateOfferParamsPhasesItem`, required)
 - `Metadata` (`map[string]any`, optional)
 - `StartsAt` (`string | null`, optional)
-- `EndsAt` (`string | null`, optional)
+- `EndsAt` (`string | null`, optional) — After `startsAt`.
 - `Active` (`bool`, optional)
+- `PlanIds` (`[]string`, optional) — Plans the offer is limited to: it cannot be applied to a subscription on another plan, and an applied offer ends when the subscriber changes to one. An empty list removes the limit. Omit to keep the current limit. Each entry is a plan ID (`pln_…`) or a plan code.
+- `BillingInterval` (`string | null`, optional) — Billing interval the offer is limited to: it cannot be applied to a subscription on another interval, and an applied offer ends when the subscriber changes to one. Null removes the limit. Omit to keep the current limit.
 
 ### Request options
 
@@ -84,7 +86,7 @@ List reusable offer terms. Offers are independent from plans, prices, eligibilit
 
 `POST /offers` · operation `create-offer`
 
-Create reusable offer terms without assigning a plan, price, eligibility rule, or distribution channel.
+Create reusable offer terms. An offer applies to any plan and billing interval unless `planIds` or `billingInterval` limit it.
 
 ### Parameters
 
@@ -92,8 +94,10 @@ Create reusable offer terms without assigning a plan, price, eligibility rule, o
 - `Phases` (`[]CreateOfferParamsPhasesItem`, required)
 - `Metadata` (`map[string]any`, optional)
 - `StartsAt` (`string | null`, optional)
-- `EndsAt` (`string | null`, optional)
+- `EndsAt` (`string | null`, optional) — After `startsAt`.
 - `Active` (`bool`, optional)
+- `PlanIds` (`[]string`, optional) — Plans the offer is limited to: it cannot be applied to a subscription on another plan, and an applied offer ends when the subscriber changes to one. An empty list removes the limit. Omit to keep the current limit. Each entry is a plan ID (`pln_…`) or a plan code.
+- `BillingInterval` (`string | null`, optional) — Billing interval the offer is limited to: it cannot be applied to a subscription on another interval, and an applied offer ends when the subscriber changes to one. Null removes the limit. Omit to keep the current limit.
 
 ### Request options
 

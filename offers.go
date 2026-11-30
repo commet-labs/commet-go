@@ -6,13 +6,15 @@ import (
 )
 
 type UpdateOfferParams struct {
-	Name           string                        `json:"name"`
-	Phases         []UpdateOfferParamsPhasesItem `json:"phases"`
-	Metadata       map[string]any                `json:"metadata,omitempty"`
-	StartsAt       *string                       `json:"starts_at,omitempty"`
-	EndsAt         *string                       `json:"ends_at,omitempty"`
-	Active         *bool                         `json:"active,omitempty"`
-	IdempotencyKey string                        `json:"-"`
+	Name            string                        `json:"name"`
+	Phases          []UpdateOfferParamsPhasesItem `json:"phases"`
+	Metadata        map[string]any                `json:"metadata,omitempty"`
+	StartsAt        *string                       `json:"starts_at,omitempty"`
+	EndsAt          *string                       `json:"ends_at,omitempty"`
+	Active          *bool                         `json:"active,omitempty"`
+	PlanIds         []string                      `json:"plan_ids,omitempty"`
+	BillingInterval *string                       `json:"billing_interval,omitempty"`
+	IdempotencyKey  string                        `json:"-"`
 }
 
 type ListOffersParams struct {
@@ -22,13 +24,15 @@ type ListOffersParams struct {
 }
 
 type CreateOfferParams struct {
-	Name           string                        `json:"name"`
-	Phases         []CreateOfferParamsPhasesItem `json:"phases"`
-	Metadata       map[string]any                `json:"metadata,omitempty"`
-	StartsAt       *string                       `json:"starts_at,omitempty"`
-	EndsAt         *string                       `json:"ends_at,omitempty"`
-	Active         *bool                         `json:"active,omitempty"`
-	IdempotencyKey string                        `json:"-"`
+	Name            string                        `json:"name"`
+	Phases          []CreateOfferParamsPhasesItem `json:"phases"`
+	Metadata        map[string]any                `json:"metadata,omitempty"`
+	StartsAt        *string                       `json:"starts_at,omitempty"`
+	EndsAt          *string                       `json:"ends_at,omitempty"`
+	Active          *bool                         `json:"active,omitempty"`
+	PlanIds         []string                      `json:"plan_ids,omitempty"`
+	BillingInterval *string                       `json:"billing_interval,omitempty"`
+	IdempotencyKey  string                        `json:"-"`
 }
 
 type OffersResource struct {
@@ -43,12 +47,14 @@ func (r *OffersResource) Get(ctx context.Context, id string) (*Offer, error) {
 // Replace reusable offer terms. Existing applications keep their immutable accepted terms.
 func (r *OffersResource) Update(ctx context.Context, id string, params *UpdateOfferParams) (*Offer, error) {
 	body := buildBody(map[string]any{
-		"name":      params.Name,
-		"phases":    params.Phases,
-		"metadata":  params.Metadata,
-		"starts_at": params.StartsAt,
-		"ends_at":   params.EndsAt,
-		"active":    params.Active,
+		"name":             params.Name,
+		"phases":           params.Phases,
+		"metadata":         params.Metadata,
+		"starts_at":        params.StartsAt,
+		"ends_at":          params.EndsAt,
+		"active":           params.Active,
+		"plan_ids":         params.PlanIds,
+		"billing_interval": params.BillingInterval,
 	})
 	return parseDirectResponse[Offer](r.http.patch(ctx, fmt.Sprintf("/offers/%s", id), body, params.IdempotencyKey))
 }
@@ -73,15 +79,17 @@ func (r *OffersResource) List(ctx context.Context, params *ListOffersParams) (*O
 	return parseDirectResponse[OffersListResult](r.http.get(ctx, "/offers", query))
 }
 
-// Create reusable offer terms without assigning a plan, price, eligibility rule, or distribution channel.
+// Create reusable offer terms. An offer applies to any plan and billing interval unless `planIds` or `billingInterval` limit it.
 func (r *OffersResource) Create(ctx context.Context, params *CreateOfferParams) (*Offer, error) {
 	body := buildBody(map[string]any{
-		"name":      params.Name,
-		"phases":    params.Phases,
-		"metadata":  params.Metadata,
-		"starts_at": params.StartsAt,
-		"ends_at":   params.EndsAt,
-		"active":    params.Active,
+		"name":             params.Name,
+		"phases":           params.Phases,
+		"metadata":         params.Metadata,
+		"starts_at":        params.StartsAt,
+		"ends_at":          params.EndsAt,
+		"active":           params.Active,
+		"plan_ids":         params.PlanIds,
+		"billing_interval": params.BillingInterval,
 	})
 	return parseDirectResponse[Offer](r.http.post(ctx, "/offers", body, params.IdempotencyKey))
 }

@@ -40,11 +40,13 @@ type CancelSubscriptionParams struct {
 }
 
 type ChangePlanParams struct {
-	NewPlanID          *string `json:"new_plan_id,omitempty"`
 	NewBillingInterval *string `json:"new_billing_interval,omitempty"`
 	SuccessURL         *string `json:"success_url,omitempty"`
 	OfferID            *string `json:"offer_id,omitempty"`
 	PromoCode          *string `json:"promo_code,omitempty"`
+	NewPlanID          *string `json:"new_plan_id,omitempty"`
+	PlanCode           *string `json:"plan_code,omitempty"`
+	PlanVersionID      *string `json:"plan_version_id,omitempty"`
 	IdempotencyKey     string  `json:"-"`
 }
 
@@ -92,10 +94,12 @@ type CreatePrepaidPeriodsCheckoutParams struct {
 }
 
 type PreviewChangePlanParams struct {
-	PlanID          string  `json:"plan_id"`
 	BillingInterval *string `json:"billing_interval,omitempty"`
 	OfferID         *string `json:"offer_id,omitempty"`
 	PromoCode       *string `json:"promo_code,omitempty"`
+	PlanID          *string `json:"plan_id,omitempty"`
+	PlanCode        *string `json:"plan_code,omitempty"`
+	PlanVersionID   *string `json:"plan_version_id,omitempty"`
 	IdempotencyKey  string  `json:"-"`
 }
 
@@ -121,6 +125,8 @@ type GetActiveSubscriptionParams struct {
 }
 
 type ListSubscriptionsParams struct {
+	Cursor        *string             `json:"cursor,omitempty"`
+	Limit         *int                `json:"limit,omitempty"`
 	CustomerID    *string             `json:"customer_id,omitempty"`
 	Status        *SubscriptionStatus `json:"status,omitempty"`
 	PlanVersionID *string             `json:"plan_version_id,omitempty"`
@@ -143,9 +149,9 @@ type CreateSubscriptionParams struct {
 	PromoCode          *string        `json:"promo_code,omitempty"`
 	CustomTrialDays    *int           `json:"custom_trial_days,omitempty"`
 	SkipTrial          *bool          `json:"skip_trial,omitempty"`
+	CardPromotionID    *string        `json:"card_promotion_id,omitempty"`
 	PlanID             *string        `json:"plan_id,omitempty"`
 	PlanCode           *string        `json:"plan_code,omitempty"`
-	CardPromotionID    *string        `json:"card_promotion_id,omitempty"`
 	IdempotencyKey     string         `json:"-"`
 }
 
@@ -158,7 +164,7 @@ func (r *SubscriptionsResource) DeactivateAddon(ctx context.Context, id string, 
 	return parseDirectResponse[DeletedSubscriptionAddon](r.http.delete(ctx, fmt.Sprintf("/subscriptions/%s/addons/%s", id, addonID), nil, ""))
 }
 
-// Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. Without a saved payment method, send successUrl to receive a checkout that charges the activation and saves the method. Rejected with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable.
+// Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the activation and saves the method. Rejected with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable.
 func (r *SubscriptionsResource) ActivateAddon(ctx context.Context, id string, params *ActivateAddonParams) (*SubscriptionAddon, error) {
 	body := buildBody(map[string]any{
 		"addon_id":    params.AddonID,
@@ -194,7 +200,7 @@ func (r *SubscriptionsResource) AdjustBalance(ctx context.Context, id string, pa
 	return parseDirectResponse[BalanceAdjustment](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/balance/adjust", id), body, params.IdempotencyKey))
 }
 
-// Top up a balance subscription. Creates the top-up invoice and charges the customer's payment method for the amount plus tax. Once the payment is confirmed, adds the amount to the subscription's purchased balance (after paying back any overage owed on the plan balance), marks the invoice paid and emits `balance.topped_up`. Purchased balance is spent after the plan balance and is kept until the subscription ends. Without a saved payment method, send successUrl to receive a checkout that charges the top-up and saves the method. Rejected with 400 when the subscription is not on a balance plan, its plan has top-ups turned off, or the amount is below the effective minimum: the plan's minimum top-up in the subscription currency, raised to the currency's minimum charge.
+// Top up a balance subscription. Creates the top-up invoice and charges the customer's payment method for the amount plus tax. Once the payment is confirmed, adds the amount to the subscription's purchased balance (after paying back any overage owed on the plan balance), marks the invoice paid and emits `balance.topped_up`. Purchased balance is spent after the plan balance and is kept until the subscription ends. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the top-up and saves the method. Rejected with 400 when the subscription is not on a balance plan, its plan has top-ups turned off, or the amount is below the effective minimum: the plan's minimum top-up in the subscription currency, raised to the currency's minimum charge.
 func (r *SubscriptionsResource) TopupBalance(ctx context.Context, id string, params *TopupBalanceParams) (*BalanceTopup, error) {
 	body := buildBody(map[string]any{
 		"amount":      params.Amount,
@@ -203,7 +209,7 @@ func (r *SubscriptionsResource) TopupBalance(ctx context.Context, id string, par
 	return parseDirectResponse[BalanceTopup](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/balance/topup", id), body, params.IdempotencyKey))
 }
 
-// Cancel immediately or at period end and return the updated subscription.
+// Cancel immediately or at period end and return the updated subscription. When the plan's group has a default free plan, a paid subscription moves to that plan instead of ending: now when `immediate` is true, otherwise at the end of the period or trial as a scheduled plan change that `POST /subscriptions/{id}/uncancel` undoes. The move sends `subscription.plan_change_scheduled` and `subscription.plan_changed` with the `reason` as `cancelReason`, never `subscription.canceled`. Cancelling the default plan itself ends the subscription.
 func (r *SubscriptionsResource) Cancel(ctx context.Context, id string, params *CancelSubscriptionParams) (*Subscription, error) {
 	body := buildBody(map[string]any{
 		"reason":    params.Reason,
@@ -215,11 +221,13 @@ func (r *SubscriptionsResource) Cancel(ctx context.Context, id string, params *C
 // Upgrade or change billing interval immediately, optionally applying an Offer by offerId or the Offer of a promoCode. Scheduled changes accept neither offerId nor promoCode. From a free plan, a promoCode opens the checkout with the code applied and counts its use when the checkout is paid; without offerId or promoCode, a destination price whose free trial requires no payment method starts that trial right away without checkout. During a trial without a payment method, an immediate change returns 409 no_payment_method; scheduled changes still apply.
 func (r *SubscriptionsResource) ChangePlan(ctx context.Context, id string, params *ChangePlanParams) (*PlanChange, error) {
 	body := buildBody(map[string]any{
-		"new_plan_id":          params.NewPlanID,
 		"new_billing_interval": params.NewBillingInterval,
 		"success_url":          params.SuccessURL,
 		"offer_id":             params.OfferID,
 		"promo_code":           params.PromoCode,
+		"new_plan_id":          params.NewPlanID,
+		"plan_code":            params.PlanCode,
+		"plan_version_id":      params.PlanVersionID,
 	})
 	return parseDirectResponse[PlanChange](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/change-plan", id), body, params.IdempotencyKey))
 }
@@ -234,7 +242,7 @@ func (r *SubscriptionsResource) ChangeVersion(ctx context.Context, id string, pa
 	return parseDirectResponse[Subscription](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/change-version", id), body, params.IdempotencyKey))
 }
 
-// Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan price and minimum. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Without a saved payment method, send successUrl to receive a checkout that charges the purchase and saves the method. A credit pack that the subscription's plan version does not sell is rejected with credit_pack_unavailable.
+// Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan price and minimum. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the purchase and saves the method. A credit pack that the subscription's plan version does not sell is rejected with credit_pack_unavailable.
 func (r *SubscriptionsResource) PurchaseCredits(ctx context.Context, id string, params *PurchaseCreditsParams) (*CreditGrant, error) {
 	body := buildBody(map[string]any{
 		"credit_pack_id": params.CreditPackID,
@@ -300,15 +308,17 @@ func (r *SubscriptionsResource) CreatePrepaidPeriodsCheckout(ctx context.Context
 // Preview proration details for an immediate plan change without applying it. Free-to-paid changes are never scheduled and the change-plan endpoint returns hosted checkout for them, except a change without offerId or promoCode to a price whose free trial needs no payment method, for a customer who never had that plan: it starts the trial at once, so the preview reports nothing due today. For paid plans, interval direction takes precedence: a longer interval is immediate and a shorter interval is scheduled. When the interval is unchanged, a higher-sort-order plan is immediate and a lower-sort-order plan is scheduled. A paid-to-free change is always scheduled. Returns credit, charge, and net amount. The target plan must belong to the same plan group as the current plan, otherwise a 400 with code `plans_not_in_same_group` is returned. A change between two free plans has nothing to prorate and returns a zero-amount estimate. Scheduled changes return a 400 with code `plan_change_scheduled`; apply those via the change-plan endpoint. Pass offerId to quote the destination plan with an Offer, or promoCode to quote it with the Offer of a promo code validated with the checkout's rules.
 func (r *SubscriptionsResource) PreviewChange(ctx context.Context, id string, params *PreviewChangePlanParams) (*PreviewChange, error) {
 	body := buildBody(map[string]any{
-		"plan_id":          params.PlanID,
 		"billing_interval": params.BillingInterval,
 		"offer_id":         params.OfferID,
 		"promo_code":       params.PromoCode,
+		"plan_id":          params.PlanID,
+		"plan_code":        params.PlanCode,
+		"plan_version_id":  params.PlanVersionID,
 	})
 	return parseDirectResponse[PreviewChange](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/preview-change", id), body, params.IdempotencyKey))
 }
 
-// Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A canceled subscription may apply an Offer by offerId; past-due recovery cannot.
+// Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A past_due subscription without a payment method returns no_payment_method with the same recoveryUrl. A canceled subscription may apply an Offer by offerId; past-due recovery cannot.
 func (r *SubscriptionsResource) Reactivate(ctx context.Context, id string, params *ReactivateSubscriptionParams) (*ReactivatedSubscription, error) {
 	body := buildBody(map[string]any{
 		"offer_id": params.OfferID,
@@ -341,7 +351,7 @@ func (r *SubscriptionsResource) RevokeScheduledVersionChange(ctx context.Context
 	return parseDirectResponse[Subscription](r.http.delete(ctx, fmt.Sprintf("/subscriptions/%s/scheduled-version-change", id), nil, ""))
 }
 
-// Revert a scheduled cancellation and return the updated subscription. Only works before cancellation takes effect.
+// Revert a scheduled cancellation and return the updated subscription. Only works before cancellation takes effect. When the cancellation scheduled a move to the group's default plan instead, it reverts that move: the subscription keeps its plan and renews normally.
 func (r *SubscriptionsResource) Uncancel(ctx context.Context, id string, params *UncancelSubscriptionParams) (*Subscription, error) {
 	return parseDirectResponse[Subscription](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/uncancel", id), map[string]any{}, params.IdempotencyKey))
 }
@@ -355,9 +365,15 @@ func (r *SubscriptionsResource) GetActive(ctx context.Context, params *GetActive
 	return parseDirectResponse[Subscription](r.http.get(ctx, "/subscriptions/active", query))
 }
 
-// List all subscriptions. Filter by customer ID or status.
+// List subscriptions, newest first. Filter by customer ID, status or plan version. Send `limit` or `cursor` to receive them in pages and follow `nextCursor` while `hasMore` is true; without them the response holds every matching subscription, up to 80,000.
 func (r *SubscriptionsResource) List(ctx context.Context, params *ListSubscriptionsParams) (*SubscriptionsListResult, error) {
 	query := map[string]string{}
+	if params.Cursor != nil {
+		query["cursor"] = *params.Cursor
+	}
+	if params.Limit != nil {
+		query["limit"] = fmt.Sprintf("%d", *params.Limit)
+	}
 	if params.CustomerID != nil {
 		query["customer_id"] = *params.CustomerID
 	}
@@ -370,7 +386,7 @@ func (r *SubscriptionsResource) List(ctx context.Context, params *ListSubscripti
 	return parseDirectResponse[SubscriptionsListResult](r.http.get(ctx, "/subscriptions", query))
 }
 
-// Create a subscription for a customer. Commet selects the default price when priceId is omitted. The subscription starts at the base USD price; market and currency are resolved from the buyer's request country when the checkout opens. Without an offer override, Commet applies the price's automatic introductory Offer. Pass offerId to apply an active compatible Offer directly, or cardPromotionId to preselect a card-eligible Promotional Offer for the initial checkout when card promotions are enabled for the organization. For the initial checkout, provider accepts either a processor name or an exact payment connection ID. When the price's free trial requires no payment method, the subscription starts trialing right away with no checkout (checkoutUrl null, hasPaymentMethod false); it cannot be combined with offerId, promoCode, cardPromotionId or provider, and an organization that cannot charge yet receives 403.
+// Create a subscription for a customer. Commet selects the default price when priceId is omitted. The subscription starts at the base USD price; market and currency are resolved from the buyer's request country when the checkout opens. Without an offer override, Commet applies the price's automatic introductory Offer. Pass offerId to apply an active compatible Offer directly, or cardPromotionId to preselect a card-eligible Promotional Offer for the initial checkout when card promotions are enabled for the organization. For the initial checkout, provider accepts either a processor name or an exact payment connection ID. When the price's free trial requires no payment method, the subscription starts trialing right away with no checkout (checkoutUrl null, hasPaymentMethod false); it cannot be combined with offerId, promoCode, cardPromotionId, provider or paymentMethodTypes, and an organization that cannot charge yet receives 403. When the customer already has a past_due subscription, the 409 error details carry its subscriptionId, its status and, while its renewal is unpaid, a recoveryUrl where the customer can pay it.
 func (r *SubscriptionsResource) Create(ctx context.Context, params *CreateSubscriptionParams) (*CreatedSubscription, error) {
 	body := buildBody(map[string]any{
 		"customer_id":          params.CustomerID,
@@ -389,9 +405,9 @@ func (r *SubscriptionsResource) Create(ctx context.Context, params *CreateSubscr
 		"promo_code":           params.PromoCode,
 		"custom_trial_days":    params.CustomTrialDays,
 		"skip_trial":           params.SkipTrial,
+		"card_promotion_id":    params.CardPromotionID,
 		"plan_id":              params.PlanID,
 		"plan_code":            params.PlanCode,
-		"card_promotion_id":    params.CardPromotionID,
 	})
 	return parseDirectResponse[CreatedSubscription](r.http.post(ctx, "/subscriptions", body, params.IdempotencyKey))
 }

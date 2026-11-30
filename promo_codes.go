@@ -35,7 +35,7 @@ type PromoCodesResource struct {
 	http *httpClient
 }
 
-// Retrieve a promo code by its public ID.
+// Retrieve a promo code by its public ID or by the code customers enter, in any letter case.
 func (r *PromoCodesResource) Get(ctx context.Context, id string) (*PromoCode, error) {
 	return parseDirectResponse[PromoCode](r.http.get(ctx, fmt.Sprintf("/promo-codes/%s", id), nil))
 }

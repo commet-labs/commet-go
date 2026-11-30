@@ -30,13 +30,8 @@ Remove from a customer's quota allowance for a feature. Defaults to 1 if count i
 
 - `FeatureCode` (`string`, required)
 - `Count` (`int`, optional)
-- `CustomerID` (`string`, optional)
-- `ExternalID` (`string`, optional)
-
-### Valid parameter combinations
-
-- `FeatureCode` + `CustomerID`
-- `FeatureCode` + `ExternalID`
+- `CustomerID` (`string`, optional) — Required unless `externalId` is sent. Cannot be combined with `externalId`.
+- `ExternalID` (`string`, optional) — Required unless `customerId` is sent. Cannot be combined with `customerId`.
 
 ### Request options
 
@@ -75,13 +70,8 @@ Add to a customer's quota allowance for a feature. Defaults to 1 if count is omi
 
 - `FeatureCode` (`string`, required)
 - `Count` (`int`, optional)
-- `CustomerID` (`string`, optional)
-- `ExternalID` (`string`, optional)
-
-### Valid parameter combinations
-
-- `FeatureCode` + `CustomerID`
-- `FeatureCode` + `ExternalID`
+- `CustomerID` (`string`, optional) — Required unless `externalId` is sent. Cannot be combined with `externalId`.
+- `ExternalID` (`string`, optional) — Required unless `customerId` is sent. Cannot be combined with `customerId`.
 
 ### Request options
 
@@ -103,13 +93,8 @@ Set a customer's quota allowance for a feature to an exact value.
 
 - `FeatureCode` (`string`, required)
 - `Count` (`int`, required)
-- `CustomerID` (`string`, optional)
-- `ExternalID` (`string`, optional)
-
-### Valid parameter combinations
-
-- `FeatureCode` + `Count` + `CustomerID`
-- `FeatureCode` + `Count` + `ExternalID`
+- `CustomerID` (`string`, optional) — Required unless `externalId` is sent. Cannot be combined with `externalId`.
+- `ExternalID` (`string`, optional) — Required unless `customerId` is sent. Cannot be combined with `customerId`.
 
 ### Request options
 
