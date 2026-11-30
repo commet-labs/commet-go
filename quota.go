@@ -41,6 +41,9 @@ type QuotaResource struct {
 
 // Get all quota allowances for a customer across every quota feature in their plan.
 func (r *QuotaResource) GetAll(ctx context.Context, params *GetAllQuotaAllowancesParams) (*QuotaGetAllResult, error) {
+	if params == nil {
+		params = &GetAllQuotaAllowancesParams{}
+	}
 	query := map[string]string{}
 	if params.CustomerID != "" {
 		query["customer_id"] = params.CustomerID
@@ -50,6 +53,9 @@ func (r *QuotaResource) GetAll(ctx context.Context, params *GetAllQuotaAllowance
 
 // Remove from a customer's quota allowance for a feature. Defaults to 1 if count is omitted. Returns 400 insufficient_balance if the balance would go negative.
 func (r *QuotaResource) Remove(ctx context.Context, params *RemoveQuotaParams) (*UsageQuotaEvent, error) {
+	if params == nil {
+		params = &RemoveQuotaParams{}
+	}
 	body := buildBody(map[string]any{
 		"feature_code": params.FeatureCode,
 		"count":        params.Count,
@@ -61,6 +67,9 @@ func (r *QuotaResource) Remove(ctx context.Context, params *RemoveQuotaParams) (
 
 // Get the current quota allowance (used vs included) for a specific feature.
 func (r *QuotaResource) Get(ctx context.Context, params *GetQuotaAllowanceParams) (*UsageQuota, error) {
+	if params == nil {
+		params = &GetQuotaAllowanceParams{}
+	}
 	query := map[string]string{}
 	if params.CustomerID != "" {
 		query["customer_id"] = params.CustomerID
@@ -73,6 +82,9 @@ func (r *QuotaResource) Get(ctx context.Context, params *GetQuotaAllowanceParams
 
 // Add to a customer's quota allowance for a feature. Defaults to 1 if count is omitted.
 func (r *QuotaResource) Add(ctx context.Context, params *AddQuotaParams) (*UsageQuotaEvent, error) {
+	if params == nil {
+		params = &AddQuotaParams{}
+	}
 	body := buildBody(map[string]any{
 		"feature_code": params.FeatureCode,
 		"count":        params.Count,
@@ -84,6 +96,9 @@ func (r *QuotaResource) Add(ctx context.Context, params *AddQuotaParams) (*Usage
 
 // Set a customer's quota allowance for a feature to an exact value.
 func (r *QuotaResource) Set(ctx context.Context, params *SetQuotaParams) (*UsageQuotaEvent, error) {
+	if params == nil {
+		params = &SetQuotaParams{}
+	}
 	body := buildBody(map[string]any{
 		"feature_code": params.FeatureCode,
 		"count":        params.Count,

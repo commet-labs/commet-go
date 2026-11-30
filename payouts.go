@@ -27,6 +27,9 @@ type PayoutsResource struct {
 
 // Add an additional destination bank account to the organization's existing payout account. Country and currency are resolved from the organization. The full account number is never returned — only `last4`.
 func (r *PayoutsResource) AddBankAccount(ctx context.Context, params *AddPayoutBankAccountParams) (*PayoutBankAccount, error) {
+	if params == nil {
+		params = &AddPayoutBankAccountParams{}
+	}
 	body := buildBody(map[string]any{
 		"account_number":      params.AccountNumber,
 		"account_holder_name": params.AccountHolderName,
@@ -39,6 +42,9 @@ func (r *PayoutsResource) AddBankAccount(ctx context.Context, params *AddPayoutB
 
 // Withdraw available balance to the organization's verified payout account. `amount` is in cents (USD, minimum 1000 = $10). The payout is created in `pending` and settles to `paid` asynchronously as provider webhooks arrive.
 func (r *PayoutsResource) Request(ctx context.Context, params *RequestPayoutParams) (*Payout, error) {
+	if params == nil {
+		params = &RequestPayoutParams{}
+	}
 	body := buildBody(map[string]any{
 		"amount":      params.Amount,
 		"description": params.Description,
@@ -48,5 +54,8 @@ func (r *PayoutsResource) Request(ctx context.Context, params *RequestPayoutPara
 
 // Deprecated: Complete business and identity verification in the Commet dashboard. This endpoint no longer accepts or processes KYC data.
 func (r *PayoutsResource) CompleteVerification(ctx context.Context, params *CompletePayoutVerificationParams) (*struct{}, error) {
+	if params == nil {
+		params = &CompletePayoutVerificationParams{}
+	}
 	return parseDirectResponse[struct{}](r.http.post(ctx, "/payouts/verification", nil, params.IdempotencyKey))
 }

@@ -46,6 +46,9 @@ func (r *PlanGroupsResource) RemovePlan(ctx context.Context, id string, planID s
 
 // Set the display order of plans within a group. All plan IDs in the group must be provided.
 func (r *PlanGroupsResource) ReorderPlans(ctx context.Context, id string, params *ReorderPlansInGroupParams) (*ReorderedPlans, error) {
+	if params == nil {
+		params = &ReorderPlansInGroupParams{}
+	}
 	body := buildBody(map[string]any{
 		"plan_ids": params.PlanIds,
 	})
@@ -54,6 +57,9 @@ func (r *PlanGroupsResource) ReorderPlans(ctx context.Context, id string, params
 
 // Add an existing plan to a plan group with optional sort order.
 func (r *PlanGroupsResource) AddPlan(ctx context.Context, id string, params *AddPlanToGroupParams) (*AddedPlanToGroup, error) {
+	if params == nil {
+		params = &AddPlanToGroupParams{}
+	}
 	body := buildBody(map[string]any{
 		"plan_id":    params.PlanID,
 		"sort_order": params.SortOrder,
@@ -68,6 +74,9 @@ func (r *PlanGroupsResource) Get(ctx context.Context, id string) (*PlanGroupDeta
 
 // Update a plan group's name, description, or visibility.
 func (r *PlanGroupsResource) Update(ctx context.Context, id string, params *UpdatePlanGroupParams) (*PlanGroup, error) {
+	if params == nil {
+		params = &UpdatePlanGroupParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":        params.Name,
 		"description": params.Description,
@@ -83,6 +92,9 @@ func (r *PlanGroupsResource) Delete(ctx context.Context, id string) (*DeletedObj
 
 // List plan groups with cursor-based pagination.
 func (r *PlanGroupsResource) List(ctx context.Context, params *ListPlanGroupsParams) (*PlanGroupsListResult, error) {
+	if params == nil {
+		params = &ListPlanGroupsParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -95,6 +107,9 @@ func (r *PlanGroupsResource) List(ctx context.Context, params *ListPlanGroupsPar
 
 // Create a new plan group for organizing plans.
 func (r *PlanGroupsResource) Create(ctx context.Context, params *CreatePlanGroupParams) (*PlanGroup, error) {
+	if params == nil {
+		params = &CreatePlanGroupParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":        params.Name,
 		"description": params.Description,

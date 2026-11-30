@@ -44,6 +44,9 @@ type SeatsResource struct {
 
 // Get current balance for a specific seat type.
 func (r *SeatsResource) GetBalance(ctx context.Context, params *GetSeatBalanceParams) (*SeatBalance, error) {
+	if params == nil {
+		params = &GetSeatBalanceParams{}
+	}
 	query := map[string]string{}
 	if params.CustomerID != "" {
 		query["customer_id"] = params.CustomerID
@@ -56,6 +59,9 @@ func (r *SeatsResource) GetBalance(ctx context.Context, params *GetSeatBalancePa
 
 // Get the current balance for all seat types in a customer's subscription.
 func (r *SeatsResource) GetAllBalances(ctx context.Context, params *GetAllSeatBalancesParams) (*SeatBalanceCollection, error) {
+	if params == nil {
+		params = &GetAllSeatBalancesParams{}
+	}
 	query := map[string]string{}
 	if params.CustomerID != "" {
 		query["customer_id"] = params.CustomerID
@@ -65,6 +71,9 @@ func (r *SeatsResource) GetAllBalances(ctx context.Context, params *GetAllSeatBa
 
 // Set all seat types at once.
 func (r *SeatsResource) SetAll(ctx context.Context, params *BulkSetSeatsParams) (*SeatsSetAllResult, error) {
+	if params == nil {
+		params = &BulkSetSeatsParams{}
+	}
 	body := buildBody(map[string]any{
 		"customer_id": params.CustomerID,
 		"seats":       params.Seats,
@@ -74,6 +83,9 @@ func (r *SeatsResource) SetAll(ctx context.Context, params *BulkSetSeatsParams) 
 
 // Remove seats from a customer's subscription. Takes effect at the end of the billing period.
 func (r *SeatsResource) Remove(ctx context.Context, params *RemoveSeatsParams) (*SeatEvent, error) {
+	if params == nil {
+		params = &RemoveSeatsParams{}
+	}
 	body := buildBody(map[string]any{
 		"customer_id":  params.CustomerID,
 		"feature_code": params.FeatureCode,
@@ -84,6 +96,9 @@ func (r *SeatsResource) Remove(ctx context.Context, params *RemoveSeatsParams) (
 
 // Add seats to a customer's subscription. Prorates charges for the current billing period.
 func (r *SeatsResource) Add(ctx context.Context, params *AddSeatsParams) (*SeatEvent, error) {
+	if params == nil {
+		params = &AddSeatsParams{}
+	}
 	body := buildBody(map[string]any{
 		"customer_id":  params.CustomerID,
 		"feature_code": params.FeatureCode,
@@ -94,6 +109,9 @@ func (r *SeatsResource) Add(ctx context.Context, params *AddSeatsParams) (*SeatE
 
 // Set seats to an exact count.
 func (r *SeatsResource) Set(ctx context.Context, params *SetSeatsParams) (*SeatEvent, error) {
+	if params == nil {
+		params = &SetSeatsParams{}
+	}
 	body := buildBody(map[string]any{
 		"customer_id":  params.CustomerID,
 		"feature_code": params.FeatureCode,

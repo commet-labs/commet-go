@@ -85,6 +85,9 @@ type CustomersResource struct {
 
 // Revoke the unallocated remainder of a customer credit grant. Applied invoice history is unchanged.
 func (r *CustomersResource) RevokeCredit(ctx context.Context, id string, creditID string, params *RevokeCustomerCreditParams) (*CustomerCreditRevocation, error) {
+	if params == nil {
+		params = &RevokeCustomerCreditParams{}
+	}
 	return parseDirectResponse[CustomerCreditRevocation](r.http.post(ctx, fmt.Sprintf("/customers/%s/credits/%s/revoke", id, creditID), map[string]any{}, params.IdempotencyKey))
 }
 
@@ -95,6 +98,9 @@ func (r *CustomersResource) ListCredits(ctx context.Context, id string) (*Custom
 
 // Grant monetary credit in one currency. Credit is applied FIFO before tax to eligible recurring invoices.
 func (r *CustomersResource) CreateCredit(ctx context.Context, id string, params *CreateCustomerCreditParams) (*CustomerCredit, error) {
+	if params == nil {
+		params = &CreateCustomerCreditParams{}
+	}
 	body := buildBody(map[string]any{
 		"amount":     params.Amount,
 		"currency":   params.Currency,
@@ -106,6 +112,9 @@ func (r *CustomersResource) CreateCredit(ctx context.Context, id string, params 
 
 // End expanded access immediately and restore the base plan's limits. The subscription, billing cycle, invoices, and payment state remain unchanged.
 func (r *CustomersResource) RevokePlanGrant(ctx context.Context, id string, grantID string, params *RevokePlanGrantParams) (*PlanGrant, error) {
+	if params == nil {
+		params = &RevokePlanGrantParams{}
+	}
 	body := buildBody(map[string]any{
 		"reason": params.Reason,
 	})
@@ -114,6 +123,9 @@ func (r *CustomersResource) RevokePlanGrant(ctx context.Context, id string, gran
 
 // Keep the overlay for a number of the subscription's existing billing cycles, set an exact deadline, or leave it active until revoked. The billing anchor is never reset.
 func (r *CustomersResource) UpdatePlanGrant(ctx context.Context, id string, grantID string, params *UpdatePlanGrantParams) (*PlanGrant, error) {
+	if params == nil {
+		params = &UpdatePlanGrantParams{}
+	}
 	body := buildBody(map[string]any{
 		"duration":        params.Duration,
 		"reason":          params.Reason,
@@ -130,6 +142,9 @@ func (r *CustomersResource) ListPlanGrants(ctx context.Context, id string) (*Cus
 
 // Temporarily expand an active subscription's feature access using a higher plan in the same plan group. Billing, prices, periods, invoices, and the base subscription remain unchanged.
 func (r *CustomersResource) CreatePlanGrant(ctx context.Context, id string, params *CreatePlanGrantParams) (*PlanGrant, error) {
+	if params == nil {
+		params = &CreatePlanGrantParams{}
+	}
 	body := buildBody(map[string]any{
 		"duration":        params.Duration,
 		"subscription_id": params.SubscriptionID,
@@ -148,6 +163,9 @@ func (r *CustomersResource) Get(ctx context.Context, id string) (*Customer, erro
 
 // Update a customer's name, external ID, or metadata.
 func (r *CustomersResource) Update(ctx context.Context, id string, params *UpdateCustomerParams) (*Customer, error) {
+	if params == nil {
+		params = &UpdateCustomerParams{}
+	}
 	body := buildBody(map[string]any{
 		"email":           params.Email,
 		"full_name":       params.FullName,
@@ -163,6 +181,9 @@ func (r *CustomersResource) Update(ctx context.Context, id string, params *Updat
 
 // Create up to 100 customers in a single request. With planGroupId, each customer without an open subscription starts on that group's starting plan (see planGroupId), and the entry of a deleted customer fails with customer_deleted.
 func (r *CustomersResource) CreateBatch(ctx context.Context, params *BatchCreateCustomersParams) (*CustomerBatch, error) {
+	if params == nil {
+		params = &BatchCreateCustomersParams{}
+	}
 	body := buildBody(map[string]any{
 		"customers":     params.Customers,
 		"plan_group_id": params.PlanGroupID,
@@ -172,6 +193,9 @@ func (r *CustomersResource) CreateBatch(ctx context.Context, params *BatchCreate
 
 // List customers with cursor-based pagination.
 func (r *CustomersResource) List(ctx context.Context, params *ListCustomersParams) (*CustomersListResult, error) {
+	if params == nil {
+		params = &ListCustomersParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -187,6 +211,9 @@ func (r *CustomersResource) List(ctx context.Context, params *ListCustomersParam
 
 // Create a new customer. Idempotent when customerId is provided. With planGroupId, a customer without an open subscription starts on that group's starting plan (see planGroupId), and the externalId of a deleted customer is rejected.
 func (r *CustomersResource) Create(ctx context.Context, params *CreateCustomerParams) (*Customer, error) {
+	if params == nil {
+		params = &CreateCustomerParams{}
+	}
 	body := buildBody(map[string]any{
 		"id":              params.ID,
 		"external_id":     params.ExternalID,

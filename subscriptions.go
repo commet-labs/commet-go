@@ -166,6 +166,9 @@ func (r *SubscriptionsResource) DeactivateAddon(ctx context.Context, id string, 
 
 // Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the activation and saves the method. Rejected with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable.
 func (r *SubscriptionsResource) ActivateAddon(ctx context.Context, id string, params *ActivateAddonParams) (*SubscriptionAddon, error) {
+	if params == nil {
+		params = &ActivateAddonParams{}
+	}
 	body := buildBody(map[string]any{
 		"addon_id":    params.AddonID,
 		"success_url": params.SuccessURL,
@@ -180,6 +183,9 @@ func (r *SubscriptionsResource) GetAutoTopUp(ctx context.Context, id string) (*S
 
 // Turn automatic top-ups on or off and set the threshold, the size of each top-up and the maximum top-ups per period. Send only the fields that change. On a credits plan each top-up buys `quantity` credits; on a balance plan it adds `amount` in minor units of the subscription currency, plus tax, and `threshold` is in the same minor units. Enabling requires a plan that sells credits or has balance top-ups on. The size must be at least the plan's minimum when auto top-up is enabled or when the size changes, so turning it off keeps working after the minimum rises. Saving it enabled resumes a paused auto top-up.
 func (r *SubscriptionsResource) UpdateAutoTopUp(ctx context.Context, id string, params *UpdateSubscriptionAutoTopUpParams) (*SubscriptionAutoTopUp, error) {
+	if params == nil {
+		params = &UpdateSubscriptionAutoTopUpParams{}
+	}
 	body := buildBody(map[string]any{
 		"enabled":        params.Enabled,
 		"threshold":      params.Threshold,
@@ -192,6 +198,9 @@ func (r *SubscriptionsResource) UpdateAutoTopUp(ctx context.Context, id string, 
 
 // Adjust a subscription's balance or credits by a signed amount. Positive adds, negative subtracts.
 func (r *SubscriptionsResource) AdjustBalance(ctx context.Context, id string, params *AdjustBalanceParams) (*BalanceAdjustment, error) {
+	if params == nil {
+		params = &AdjustBalanceParams{}
+	}
 	body := buildBody(map[string]any{
 		"amount": params.Amount,
 		"reason": params.Reason,
@@ -202,6 +211,9 @@ func (r *SubscriptionsResource) AdjustBalance(ctx context.Context, id string, pa
 
 // Top up a balance subscription. Creates the top-up invoice and charges the customer's payment method for the amount plus tax. Once the payment is confirmed, adds the amount to the subscription's purchased balance (after paying back any overage owed on the plan balance), marks the invoice paid and emits `balance.topped_up`. Purchased balance is spent after the plan balance and is kept until the subscription ends. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the top-up and saves the method. Rejected with 400 when the subscription is not on a balance plan, its plan has top-ups turned off, or the amount is below the effective minimum: the plan's minimum top-up in the subscription currency, raised to the currency's minimum charge.
 func (r *SubscriptionsResource) TopupBalance(ctx context.Context, id string, params *TopupBalanceParams) (*BalanceTopup, error) {
+	if params == nil {
+		params = &TopupBalanceParams{}
+	}
 	body := buildBody(map[string]any{
 		"amount":      params.Amount,
 		"success_url": params.SuccessURL,
@@ -211,6 +223,9 @@ func (r *SubscriptionsResource) TopupBalance(ctx context.Context, id string, par
 
 // Cancel immediately or at period end and return the updated subscription. When the plan's group has a default free plan, a paid subscription moves to that plan instead of ending: now when `immediate` is true, otherwise at the end of the period or trial as a scheduled plan change that `POST /subscriptions/{id}/uncancel` undoes. The move sends `subscription.plan_change_scheduled` and `subscription.plan_changed` with the `reason` as `cancelReason`, never `subscription.canceled`. Cancelling the default plan itself ends the subscription.
 func (r *SubscriptionsResource) Cancel(ctx context.Context, id string, params *CancelSubscriptionParams) (*Subscription, error) {
+	if params == nil {
+		params = &CancelSubscriptionParams{}
+	}
 	body := buildBody(map[string]any{
 		"reason":    params.Reason,
 		"immediate": params.Immediate,
@@ -220,6 +235,9 @@ func (r *SubscriptionsResource) Cancel(ctx context.Context, id string, params *C
 
 // Upgrade or change billing interval immediately, optionally applying an Offer by offerId or the Offer of a promoCode. Scheduled changes accept neither offerId nor promoCode. From a free plan, a promoCode opens the checkout with the code applied and counts its use when the checkout is paid; without offerId or promoCode, a destination price whose free trial requires no payment method starts that trial right away without checkout. During a trial without a payment method, an immediate change returns 409 no_payment_method; scheduled changes still apply.
 func (r *SubscriptionsResource) ChangePlan(ctx context.Context, id string, params *ChangePlanParams) (*PlanChange, error) {
+	if params == nil {
+		params = &ChangePlanParams{}
+	}
 	body := buildBody(map[string]any{
 		"new_billing_interval": params.NewBillingInterval,
 		"success_url":          params.SuccessURL,
@@ -234,6 +252,9 @@ func (r *SubscriptionsResource) ChangePlan(ctx context.Context, id string, param
 
 // Move a subscription to a newer published version of its plan, now or at the end of the period, without proration; an older version is rejected with version_not_newer, and a subscription on a running experiment moves only to a later version of that experiment. The subscription keeps its currency and its price: a destination that does not sell its currency is rejected with missing_regional_price unless currency asks to charge it in USD from its renewal, and one that does not sell the price it pays with price_not_found. A free version moves only to a free version and a paid one only to a paid one (validation_error). A subscription whose usage does not fit the destination, or with an active add-on the destination does not sell, is not moved either, and the error says why. Each change is recorded as a move of this one subscription in the plan's moves. Repeating the same request changes nothing; a new one replaces the pending move.
 func (r *SubscriptionsResource) ChangeVersion(ctx context.Context, id string, params *ChangeSubscriptionVersionParams) (*Subscription, error) {
+	if params == nil {
+		params = &ChangeSubscriptionVersionParams{}
+	}
 	body := buildBody(map[string]any{
 		"plan_version_id": params.PlanVersionID,
 		"effective":       params.Effective,
@@ -244,6 +265,9 @@ func (r *SubscriptionsResource) ChangeVersion(ctx context.Context, id string, pa
 
 // Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan price and minimum. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the purchase and saves the method. A credit pack that the subscription's plan version does not sell is rejected with credit_pack_unavailable.
 func (r *SubscriptionsResource) PurchaseCredits(ctx context.Context, id string, params *PurchaseCreditsParams) (*CreditGrant, error) {
+	if params == nil {
+		params = &PurchaseCreditsParams{}
+	}
 	body := buildBody(map[string]any{
 		"credit_pack_id": params.CreditPackID,
 		"quantity":       params.Quantity,
@@ -254,6 +278,9 @@ func (r *SubscriptionsResource) PurchaseCredits(ctx context.Context, id string, 
 
 // Apply a direct Offer to a subscription. On a pending checkout it quotes or replaces the checkout discount, which starts after the plan price trial when there is one, and the existing checkout URL remains unchanged. On an active subscription it applies the Offer immediately with its discount phases starting at the next billing cycle; the call is rejected while another applied Offer still has active or upcoming discount phases.
 func (r *SubscriptionsResource) ApplyOffer(ctx context.Context, id string, params *ApplySubscriptionOfferParams) (*Subscription, error) {
+	if params == nil {
+		params = &ApplySubscriptionOfferParams{}
+	}
 	body := buildBody(map[string]any{
 		"offer_id":   params.OfferID,
 		"expires_at": params.ExpiresAt,
@@ -268,6 +295,9 @@ func (r *SubscriptionsResource) RemoveOffer(ctx context.Context, id string) (*Su
 
 // Pause immediately or schedule a pause for the end of the current billing or trial period. Set durationDays to null for an indefinite pause.
 func (r *SubscriptionsResource) Pause(ctx context.Context, id string, params *PauseSubscriptionParams) (*Subscription, error) {
+	if params == nil {
+		params = &PauseSubscriptionParams{}
+	}
 	body := buildBody(map[string]any{
 		"mode": params.Mode,
 	})
@@ -277,6 +307,9 @@ func (r *SubscriptionsResource) Pause(ctx context.Context, id string, params *Pa
 
 // Change the duration of a scheduled or active pause. Set durationDays to null to make it indefinite.
 func (r *SubscriptionsResource) UpdatePause(ctx context.Context, id string, params *UpdateSubscriptionPauseParams) (*Subscription, error) {
+	if params == nil {
+		params = &UpdateSubscriptionPauseParams{}
+	}
 	body := buildBody(map[string]any{})
 	body["duration_days"] = params.DurationDays
 	return parseDirectResponse[Subscription](r.http.patch(ctx, fmt.Sprintf("/subscriptions/%s/pause", id), body, params.IdempotencyKey))
@@ -289,6 +322,9 @@ func (r *SubscriptionsResource) RevokePause(ctx context.Context, id string) (*Su
 
 // Creates a hosted checkout to update the payment method of an active, trialing or past_due subscription. Pending-payment subscriptions must use their payment checkout.
 func (r *SubscriptionsResource) UpdatePaymentMethod(ctx context.Context, id string, params *UpdatePaymentMethodParams) (*PaymentMethodUpdateCheckout, error) {
+	if params == nil {
+		params = &UpdatePaymentMethodParams{}
+	}
 	body := buildBody(map[string]any{
 		"success_url": params.SuccessURL,
 	})
@@ -297,6 +333,9 @@ func (r *SubscriptionsResource) UpdatePaymentMethod(ctx context.Context, id stri
 
 // Creates a hosted checkout to pay billing periods of a recurring subscription in advance with any payment method. On an active subscription the paid periods start after the last paid period and replace any open prepaid-periods checkout. On a pending-payment subscription the first payment covers the requested periods and replaces its pending checkout. The billing interval does not change.
 func (r *SubscriptionsResource) CreatePrepaidPeriodsCheckout(ctx context.Context, id string, params *CreatePrepaidPeriodsCheckoutParams) (*PrepaidPeriodsCheckout, error) {
+	if params == nil {
+		params = &CreatePrepaidPeriodsCheckoutParams{}
+	}
 	body := buildBody(map[string]any{
 		"periods":     params.Periods,
 		"offer_id":    params.OfferID,
@@ -307,6 +346,9 @@ func (r *SubscriptionsResource) CreatePrepaidPeriodsCheckout(ctx context.Context
 
 // Preview proration details for an immediate plan change without applying it. Free-to-paid changes are never scheduled and the change-plan endpoint returns hosted checkout for them, except a change without offerId or promoCode to a price whose free trial needs no payment method, for a customer who never had that plan: it starts the trial at once, so the preview reports nothing due today. For paid plans, interval direction takes precedence: a longer interval is immediate and a shorter interval is scheduled. When the interval is unchanged, a higher-sort-order plan is immediate and a lower-sort-order plan is scheduled. A paid-to-free change is always scheduled. Returns credit, charge, and net amount. The target plan must belong to the same plan group as the current plan, otherwise a 400 with code `plans_not_in_same_group` is returned. A change between two free plans has nothing to prorate and returns a zero-amount estimate. Scheduled changes return a 400 with code `plan_change_scheduled`; apply those via the change-plan endpoint. Pass offerId to quote the destination plan with an Offer, or promoCode to quote it with the Offer of a promo code validated with the checkout's rules.
 func (r *SubscriptionsResource) PreviewChange(ctx context.Context, id string, params *PreviewChangePlanParams) (*PreviewChange, error) {
+	if params == nil {
+		params = &PreviewChangePlanParams{}
+	}
 	body := buildBody(map[string]any{
 		"billing_interval": params.BillingInterval,
 		"offer_id":         params.OfferID,
@@ -320,19 +362,28 @@ func (r *SubscriptionsResource) PreviewChange(ctx context.Context, id string, pa
 
 // Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A past_due subscription without a payment method returns no_payment_method with the same recoveryUrl. A canceled subscription may apply an Offer by offerId; past-due recovery cannot.
 func (r *SubscriptionsResource) Reactivate(ctx context.Context, id string, params *ReactivateSubscriptionParams) (*ReactivatedSubscription, error) {
+	if params == nil {
+		params = &ReactivateSubscriptionParams{}
+	}
 	body := buildBody(map[string]any{
 		"offer_id": params.OfferID,
 	})
 	return parseDirectResponse[ReactivatedSubscription](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/reactivate", id), body, params.IdempotencyKey))
 }
 
-// Generates a hosted, signed recovery link that lets the customer pay the outstanding renewal charge for a past_due subscription. Unlike reactivate, which charges server-to-server, this returns a link the merchant can deliver through their own email, SMS, or dashboard. The link carries a self-contained signed token and stays valid until the charge is paid or the subscription is no longer past due.
+// Generates a hosted, signed recovery link that lets the customer pay the outstanding renewal charge for a past_due subscription. Unlike reactivate, which charges server-to-server, this returns a link the merchant can deliver through their own email, SMS, or dashboard. The link carries a self-contained signed token and stays payable while the subscription is past_due and the renewal is unpaid. If dunning cancels the subscription, the same link still collects that renewal and paying it reactivates the subscription; if the customer already has another open subscription, the link charges nothing.
 func (r *SubscriptionsResource) CreateRecoveryLink(ctx context.Context, id string, params *CreateSubscriptionRecoveryLinkParams) (*RecoveryLink, error) {
+	if params == nil {
+		params = &CreateSubscriptionRecoveryLinkParams{}
+	}
 	return parseDirectResponse[RecoveryLink](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/recovery-links", id), map[string]any{}, params.IdempotencyKey))
 }
 
 // Resume a paused subscription. Immediate pauses continue the preserved period without a charge. Period-end pauses charge a new period before access is restored.
 func (r *SubscriptionsResource) Resume(ctx context.Context, id string, params *ResumeSubscriptionParams) (*SubscriptionResume, error) {
+	if params == nil {
+		params = &ResumeSubscriptionParams{}
+	}
 	return parseDirectResponse[SubscriptionResume](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/resume", id), map[string]any{}, params.IdempotencyKey))
 }
 
@@ -353,11 +404,17 @@ func (r *SubscriptionsResource) RevokeScheduledVersionChange(ctx context.Context
 
 // Revert a scheduled cancellation and return the updated subscription. Only works before cancellation takes effect. When the cancellation scheduled a move to the group's default plan instead, it reverts that move: the subscription keeps its plan and renews normally.
 func (r *SubscriptionsResource) Uncancel(ctx context.Context, id string, params *UncancelSubscriptionParams) (*Subscription, error) {
+	if params == nil {
+		params = &UncancelSubscriptionParams{}
+	}
 	return parseDirectResponse[Subscription](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/uncancel", id), map[string]any{}, params.IdempotencyKey))
 }
 
 // Get the active subscription for a customer. Returns null if none.
 func (r *SubscriptionsResource) GetActive(ctx context.Context, params *GetActiveSubscriptionParams) (*Subscription, error) {
+	if params == nil {
+		params = &GetActiveSubscriptionParams{}
+	}
 	query := map[string]string{}
 	if params.CustomerID != "" {
 		query["customer_id"] = params.CustomerID
@@ -367,6 +424,9 @@ func (r *SubscriptionsResource) GetActive(ctx context.Context, params *GetActive
 
 // List subscriptions, newest first. Filter by customer ID, status or plan version. Send `limit` or `cursor` to receive them in pages and follow `nextCursor` while `hasMore` is true; without them the response holds every matching subscription, up to 80,000.
 func (r *SubscriptionsResource) List(ctx context.Context, params *ListSubscriptionsParams) (*SubscriptionsListResult, error) {
+	if params == nil {
+		params = &ListSubscriptionsParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -388,6 +448,9 @@ func (r *SubscriptionsResource) List(ctx context.Context, params *ListSubscripti
 
 // Create a subscription for a customer. Commet selects the default price when priceId is omitted. The subscription starts at the base USD price; market and currency are resolved from the buyer's request country when the checkout opens. Without an offer override, Commet applies the price's automatic introductory Offer. Pass offerId to apply an active compatible Offer directly, or cardPromotionId to preselect a card-eligible Promotional Offer for the initial checkout when card promotions are enabled for the organization. For the initial checkout, provider accepts either a processor name or an exact payment connection ID. When the price's free trial requires no payment method, the subscription starts trialing right away with no checkout (checkoutUrl null, hasPaymentMethod false); it cannot be combined with offerId, promoCode, cardPromotionId, provider or paymentMethodTypes, and an organization that cannot charge yet receives 403. When the customer already has a past_due subscription, the 409 error details carry its subscriptionId, its status and, while its renewal is unpaid, a recoveryUrl where the customer can pay it.
 func (r *SubscriptionsResource) Create(ctx context.Context, params *CreateSubscriptionParams) (*CreatedSubscription, error) {
+	if params == nil {
+		params = &CreateSubscriptionParams{}
+	}
 	body := buildBody(map[string]any{
 		"customer_id":          params.CustomerID,
 		"billing_interval":     params.BillingInterval,

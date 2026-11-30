@@ -43,6 +43,9 @@ type AddonsResource struct {
 
 // List all active add-ons for a customer's subscription.
 func (r *AddonsResource) ListActive(ctx context.Context, params *ListActiveAddonsParams) (*AddonsListActiveResult, error) {
+	if params == nil {
+		params = &ListActiveAddonsParams{}
+	}
 	query := map[string]string{}
 	if params.CustomerID != "" {
 		query["customer_id"] = params.CustomerID
@@ -57,6 +60,9 @@ func (r *AddonsResource) Get(ctx context.Context, id string) (*Addon, error) {
 
 // Update an add-on's name, description, pricing, or the plans that sell it.
 func (r *AddonsResource) Update(ctx context.Context, id string, params *UpdateAddonParams) (*Addon, error) {
+	if params == nil {
+		params = &UpdateAddonParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":           params.Name,
 		"description":    params.Description,
@@ -75,6 +81,9 @@ func (r *AddonsResource) Delete(ctx context.Context, id string) (*DeletedObject,
 
 // List all add-ons with cursor-based pagination.
 func (r *AddonsResource) List(ctx context.Context, params *ListAddonsParams) (*AddonsListResult, error) {
+	if params == nil {
+		params = &ListAddonsParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -87,6 +96,9 @@ func (r *AddonsResource) List(ctx context.Context, params *ListAddonsParams) (*A
 
 // Create a new add-on linked to a feature. Each feature can only be assigned to one add-on.
 func (r *AddonsResource) Create(ctx context.Context, params *CreateAddonParams) (*Addon, error) {
+	if params == nil {
+		params = &CreateAddonParams{}
+	}
 	body := buildBody(map[string]any{
 		"consumption_model": params.ConsumptionModel,
 		"name":              params.Name,

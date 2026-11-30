@@ -209,6 +209,9 @@ type PlansResource struct {
 
 // Publish a draft as the plan's current version, as a new experiment with its own code, or as the next version of the experiment it started from. A country missing a price, or removing the signup trial of the plan's group from the current version, stops the publication. With move, subscribers of earlier versions move at their renewal or now; if any of them does not fit the new version, nothing is published and the response lists each one with what would make it fit, to send back in changes. Paused subscribers stay where they are. Send preview to check without publishing.
 func (r *PlansResource) PublishDraft(ctx context.Context, id string, draftID string, params *PublishPlanDraftParams) (*PlanDraftPublication, error) {
+	if params == nil {
+		params = &PublishPlanDraftParams{}
+	}
 	body := buildBody(map[string]any{
 		"publish_as":      params.PublishAs,
 		"move":            params.Move,
@@ -226,6 +229,9 @@ func (r *PlansResource) GetDraft(ctx context.Context, id string, draftID string)
 
 // Change a draft's prices per interval, trials, the interval shown first, countries with their currency and prices, and credit or balance rules, or undo single changes. Each block sent replaces that block; blocks left out stay as they are. Buyers and subscribers see nothing until the draft is published.
 func (r *PlansResource) UpdateDraft(ctx context.Context, id string, draftID string, params *UpdatePlanDraftParams) (*PlanDraft, error) {
+	if params == nil {
+		params = &UpdatePlanDraftParams{}
+	}
 	body := buildBody(map[string]any{
 		"prices":    params.Prices,
 		"countries": params.Countries,
@@ -247,6 +253,9 @@ func (r *PlansResource) ListDrafts(ctx context.Context, id string) (*PlansListDr
 
 // Start a draft from a version of the plan: the current one, an experiment's version or an older one. A plan can have any number of drafts. Edit it, then publish it as the current version, as an experiment or as an experiment's next version; nothing changes for buyers or subscribers until then.
 func (r *PlansResource) CreateDraft(ctx context.Context, id string, params *CreatePlanDraftParams) (*PlanDraft, error) {
+	if params == nil {
+		params = &CreatePlanDraftParams{}
+	}
 	body := buildBody(map[string]any{
 		"from_version_id": params.FromVersionID,
 	})
@@ -255,6 +264,9 @@ func (r *PlansResource) CreateDraft(ctx context.Context, id string, params *Crea
 
 // Stop selling the experiment. Its code sells the plan's current version from then on, so links already shared keep working. Choose what happens to its subscribers: keep them on its versions, or move them to the current version at their renewal or now. If any of them does not fit, nothing changes and the response lists each one with what would make it fit, to send back in changes.
 func (r *PlansResource) ArchiveExperiment(ctx context.Context, id string, code string, params *ArchivePlanExperimentParams) (*PlanExperimentArchive, error) {
+	if params == nil {
+		params = &ArchivePlanExperimentParams{}
+	}
 	body := buildBody(map[string]any{
 		"subscribers": params.Subscribers,
 		"changes":     params.Changes,
@@ -265,6 +277,9 @@ func (r *PlansResource) ArchiveExperiment(ctx context.Context, id string, code s
 
 // Make the experiment's latest version the plan's current version, with exactly its content and the next version number. New buyers get it; its subscribers are already on it. The experiment closes, and its code sells the plan's current version from then on. Nobody else moves.
 func (r *PlansResource) MakeExperimentCurrent(ctx context.Context, id string, code string, params *MakePlanExperimentCurrentParams) (*PlanVersion, error) {
+	if params == nil {
+		params = &MakePlanExperimentCurrentParams{}
+	}
 	return parseDirectResponse[PlanVersion](r.http.post(ctx, fmt.Sprintf("/plans/%s/experiments/%s/make-current", id, code), map[string]any{}, params.IdempotencyKey))
 }
 
@@ -275,6 +290,9 @@ func (r *PlansResource) GetExperiment(ctx context.Context, id string, code strin
 
 // Publish the experiment's next version from its latest version with the changes given. Its code sells the new version from now on; subscribers on its earlier versions stay where they are until moved.
 func (r *PlansResource) CreateExperimentVersion(ctx context.Context, id string, code string, params *CreatePlanExperimentVersionParams) (*PlanVersion, error) {
+	if params == nil {
+		params = &CreatePlanExperimentVersionParams{}
+	}
 	body := buildBody(map[string]any{
 		"prices":           params.Prices,
 		"currencies":       params.Currencies,
@@ -291,6 +309,9 @@ func (r *PlansResource) ListExperiments(ctx context.Context, id string) (*PlansL
 
 // Start an experiment from the plan's current version with the changes given. It is sold only through its code (planCode `<plan code>:<code>`); new buyers of the plan keep getting the current version.
 func (r *PlansResource) CreateExperiment(ctx context.Context, id string, params *CreatePlanExperimentParams) (*PlanExperiment, error) {
+	if params == nil {
+		params = &CreatePlanExperimentParams{}
+	}
 	body := buildBody(map[string]any{
 		"prices":           params.Prices,
 		"currencies":       params.Currencies,
@@ -303,6 +324,9 @@ func (r *PlansResource) CreateExperiment(ctx context.Context, id string, params 
 
 // Update limits, overage, or enabled status of a feature on a plan.
 func (r *PlansResource) UpdateFeature(ctx context.Context, id string, featureID string, params *UpdatePlanFeatureParams) (*PlanFeature, error) {
+	if params == nil {
+		params = &UpdatePlanFeatureParams{}
+	}
 	body := buildBody(map[string]any{
 		"enabled":          params.Enabled,
 		"included_amount":  params.IncludedAmount,
@@ -320,6 +344,9 @@ func (r *PlansResource) RemoveFeature(ctx context.Context, id string, featureID 
 
 // Attach a feature to a plan with limits, overage, and credits configuration.
 func (r *PlansResource) AddFeature(ctx context.Context, id string, params *AddPlanFeatureParams) (*PlanFeature, error) {
+	if params == nil {
+		params = &AddPlanFeatureParams{}
+	}
 	body := buildBody(map[string]any{
 		"feature_id":       params.FeatureID,
 		"enabled":          params.Enabled,
@@ -335,6 +362,9 @@ func (r *PlansResource) AddFeature(ctx context.Context, id string, params *AddPl
 
 // Cancel a move for every subscriber who has not moved yet. They stay on their version; those already moved stay moved.
 func (r *PlansResource) CancelMove(ctx context.Context, id string, moveID string, params *CancelPlanMoveParams) (*PlanMove, error) {
+	if params == nil {
+		params = &CancelPlanMoveParams{}
+	}
 	return parseDirectResponse[PlanMove](r.http.post(ctx, fmt.Sprintf("/plans/%s/moves/%s/cancel", id, moveID), map[string]any{}, params.IdempotencyKey))
 }
 
@@ -345,6 +375,9 @@ func (r *PlansResource) GetMove(ctx context.Context, id string, moveID string) (
 
 // Cancel a move for one subscriber who has not moved yet. It stays on its version; the rest of the move continues.
 func (r *PlansResource) CancelMoveSubscription(ctx context.Context, id string, moveID string, subscriptionID string, params *CancelPlanMoveSubscriptionParams) (*PlanMove, error) {
+	if params == nil {
+		params = &CancelPlanMoveSubscriptionParams{}
+	}
 	return parseDirectResponse[PlanMove](r.http.post(ctx, fmt.Sprintf("/plans/%s/moves/%s/subscriptions/%s/cancel", id, moveID, subscriptionID), map[string]any{}, params.IdempotencyKey))
 }
 
@@ -355,6 +388,9 @@ func (r *PlansResource) ListMoves(ctx context.Context, id string) (*PlansListMov
 
 // Move a list of subscriptions, or every subscription of another version, to a newer version of the plan, at their next renewal or now. Nobody moves unless every one of them fits or has a change in changes; otherwise the response lists each one with what would make it fit. Only active, trialing and past due subscriptions move. Paused ones, and listed subscriptions in another status or already on the destination, are left out. Send preview to check without moving anyone.
 func (r *PlansResource) CreateMove(ctx context.Context, id string, params *CreatePlanMoveParams) (*PlanMove, error) {
+	if params == nil {
+		params = &CreatePlanMoveParams{}
+	}
 	body := buildBody(map[string]any{
 		"subscription_ids": params.SubscriptionIds,
 		"from_version_id":  params.FromVersionID,
@@ -368,6 +404,9 @@ func (r *PlansResource) CreateMove(ctx context.Context, id string, params *Creat
 
 // Leave a subscriber that needs a change on its version. It stops appearing among the subscribers that need a change; move it later like any other subscriber.
 func (r *PlansResource) KeepSubscriberOnVersion(ctx context.Context, id string, subscriptionID string, params *KeepPlanSubscriberOnVersionParams) (*KeptOnVersion, error) {
+	if params == nil {
+		params = &KeepPlanSubscriberOnVersionParams{}
+	}
 	return parseDirectResponse[KeptOnVersion](r.http.post(ctx, fmt.Sprintf("/plans/%s/needs-a-change/%s/keep", id, subscriptionID), map[string]any{}, params.IdempotencyKey))
 }
 
@@ -378,11 +417,17 @@ func (r *PlansResource) ListSubscribersNeedingAChange(ctx context.Context, id st
 
 // Set a specific price as the default and return the updated plan price.
 func (r *PlansResource) SetDefaultPrice(ctx context.Context, id string, priceID string, params *SetDefaultPlanPriceParams) (*PlanPrice, error) {
+	if params == nil {
+		params = &SetDefaultPlanPriceParams{}
+	}
 	return parseDirectResponse[PlanPrice](r.http.put(ctx, fmt.Sprintf("/plans/%s/prices/%s/default", id, priceID), map[string]any{}, params.IdempotencyKey))
 }
 
 // Create or update regional currency price overrides for a plan price.
 func (r *PlansResource) SetRegionalPrices(ctx context.Context, id string, priceID string, params *UpsertRegionalPricesParams) (*PlanRegionalPricing, error) {
+	if params == nil {
+		params = &UpsertRegionalPricesParams{}
+	}
 	body := buildBody(map[string]any{
 		"overrides": params.Overrides,
 	})
@@ -396,6 +441,9 @@ func (r *PlansResource) DeleteRegionalPrices(ctx context.Context, id string, pri
 
 // Update a base price or market price variant. Removing a base market override is rejected while a variant depends on it. Offer terms are managed through Offers.
 func (r *PlansResource) UpdatePrice(ctx context.Context, id string, priceID string, params *UpdatePlanPriceParams) (*PlanPrice, error) {
+	if params == nil {
+		params = &UpdatePlanPriceParams{}
+	}
 	body := buildBody(map[string]any{
 		"price":                         params.Price,
 		"is_default":                    params.IsDefault,
@@ -416,6 +464,9 @@ func (r *PlansResource) DeletePrice(ctx context.Context, id string, priceID stri
 
 // Add a base price or a selectable market price variant. Variants inherit their base price outside the markets they override. Configure introductory and promotional benefits through Offers.
 func (r *PlansResource) AddPrice(ctx context.Context, id string, params *AddPlanPriceParams) (*PlanPrice, error) {
+	if params == nil {
+		params = &AddPlanPriceParams{}
+	}
 	body := buildBody(map[string]any{
 		"billing_interval":              params.BillingInterval,
 		"metadata":                      params.Metadata,
@@ -433,6 +484,9 @@ func (r *PlansResource) AddPrice(ctx context.Context, id string, params *AddPlan
 
 // Configure regional prices and feature overage values for one currency. Currency-specific offer terms are managed through Offers.
 func (r *PlansResource) SetRegionalPricing(ctx context.Context, id string, params *SetPlanRegionalPricingParams) (*PlanRegionalPricingResult, error) {
+	if params == nil {
+		params = &SetPlanRegionalPricingParams{}
+	}
 	body := buildBody(map[string]any{
 		"currency":      params.Currency,
 		"exchange_rate": params.ExchangeRate,
@@ -449,6 +503,9 @@ func (r *PlansResource) Get(ctx context.Context, id string) (*Plan, error) {
 
 // Update a plan's name, description, visibility, default status, metadata, overage behavior, what happens to its unused plan credits or plan balance, or its plan credit or plan balance limit.
 func (r *PlansResource) Update(ctx context.Context, id string, params *UpdatePlanParams) (*Plan, error) {
+	if params == nil {
+		params = &UpdatePlanParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":                   params.Name,
 		"description":            params.Description,
@@ -473,6 +530,9 @@ func (r *PlansResource) Delete(ctx context.Context, id string) (*DeletedObject, 
 
 // List what changes from one version of a plan to another: prices, trials, features, rules, add-ons, credit packs and countries.
 func (r *PlansResource) CompareVersions(ctx context.Context, id string, versionID string, params *ComparePlanVersionsParams) (*PlanVersionComparison, error) {
+	if params == nil {
+		params = &ComparePlanVersionsParams{}
+	}
 	query := map[string]string{}
 	if params.Against != "" {
 		query["against"] = params.Against
@@ -487,6 +547,9 @@ func (r *PlansResource) GetVersion(ctx context.Context, id string, versionID str
 
 // List a plan's published versions, newest first, with their prices and how many subscriptions are on each. Versions published before Commet recorded every term are not listed.
 func (r *PlansResource) ListVersions(ctx context.Context, id string, params *ListPlanVersionsParams) (*PlansListVersionsResult, error) {
+	if params == nil {
+		params = &ListPlanVersionsParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -499,6 +562,9 @@ func (r *PlansResource) ListVersions(ctx context.Context, id string, params *Lis
 
 // Publish a new current version of the plan from its current version, changing prices per interval, included credits or balance, per-currency amounts and the rollover cap. New buyers get it; every subscriber stays on its version until moved. To try changes without selling them to everyone, create an experiment instead.
 func (r *PlansResource) CreateVersion(ctx context.Context, id string, params *CreatePlanVersionParams) (*PlanVersion, error) {
+	if params == nil {
+		params = &CreatePlanVersionParams{}
+	}
 	body := buildBody(map[string]any{
 		"prices":           params.Prices,
 		"currencies":       params.Currencies,
@@ -510,6 +576,9 @@ func (r *PlansResource) CreateVersion(ctx context.Context, id string, params *Cr
 
 // Set a plan's public visibility and return the updated plan.
 func (r *PlansResource) SetVisibility(ctx context.Context, id string, params *SetPlanVisibilityParams) (*Plan, error) {
+	if params == nil {
+		params = &SetPlanVisibilityParams{}
+	}
 	body := buildBody(map[string]any{
 		"is_public": params.IsPublic,
 	})
@@ -518,6 +587,9 @@ func (r *PlansResource) SetVisibility(ctx context.Context, id string, params *Se
 
 // List plans with public price IDs and their automatic introductory offer IDs.
 func (r *PlansResource) List(ctx context.Context, params *ListPlansParams) (*PlansListResult, error) {
+	if params == nil {
+		params = &ListPlansParams{}
+	}
 	query := map[string]string{}
 	if params.IncludePrivate != nil {
 		query["include_private"] = fmt.Sprintf("%t", *params.IncludePrivate)
@@ -527,6 +599,9 @@ func (r *PlansResource) List(ctx context.Context, params *ListPlansParams) (*Pla
 
 // Create a new plan with optional consumption model, visibility, plan group assignment, overage behavior, and the rollover and spend limit of its plan credits or plan balance.
 func (r *PlansResource) Create(ctx context.Context, params *CreatePlanParams) (*Plan, error) {
+	if params == nil {
+		params = &CreatePlanParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":                   params.Name,
 		"code":                   params.Code,

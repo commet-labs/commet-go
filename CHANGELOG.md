@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.14.1
+
+- Every method accepts `nil` params, read as no params: `client.Customers.List(ctx, nil)` or `client.Subscriptions.Cancel(ctx, "sub_xxx", nil)` no longer panic.
+- `Subscriptions.CreateRecoveryLink` says the link stays payable while the renewal is unpaid, and still collects it if dunning cancels the subscription.
+- The bundled docs match the current documentation.
+
 ## 9.14.0
 
 - Point the client at another Commet host with the `WithBaseURL` option or the `COMMET_BASE_URL` environment variable (the option wins; production is the default).

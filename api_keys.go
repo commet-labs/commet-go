@@ -29,6 +29,9 @@ func (r *ApiKeysResource) Delete(ctx context.Context, id string) (*DeletedObject
 
 // List API keys with cursor-based pagination. Keys are returned without the full secret.
 func (r *ApiKeysResource) List(ctx context.Context, params *ListApiKeysParams) (*ApiKeysListResult, error) {
+	if params == nil {
+		params = &ListApiKeysParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -41,6 +44,9 @@ func (r *ApiKeysResource) List(ctx context.Context, params *ListApiKeysParams) (
 
 // Create a full-access or restricted API key. Provide permissions to restrict access; the full key is returned only once. A restricted key with api_key: write may only create restricted keys with the same or fewer permissions, and they expire no later than the key that creates them.
 func (r *ApiKeysResource) Create(ctx context.Context, params *CreateApiKeyParams) (*CreatedApiKey, error) {
+	if params == nil {
+		params = &CreateApiKeyParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":            params.Name,
 		"expires_in_days": params.ExpiresInDays,
