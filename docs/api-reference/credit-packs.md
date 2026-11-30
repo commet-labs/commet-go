@@ -18,7 +18,7 @@ Update a credit pack's name, description, credits, price, active status, or the 
 - `Credits` (`int`, optional)
 - `Price` (`int`, optional)
 - `IsActive` (`bool`, optional)
-- `PlanIds` (`[]string`, optional) — Plans that sell the credit pack, replacing the current ones. Empty means every plan; omitted keeps them.
+- `PlanIds` (`[]string`, optional) — Plans that sell the credit pack, replacing the current ones. Empty means every plan; omitted keeps them. Each entry is a plan ID (`pln_…`) or a plan code.
 
 ### Request options
 
@@ -71,7 +71,7 @@ Create a new credit pack.
 - `Credits` (`int`, required)
 - `Price` (`int`, required)
 - `IsActive` (`bool`, optional)
-- `PlanIds` (`[]string`, optional) — Plans that sell the credit pack. Omitted or empty, every plan sells it. Plans created later sell it too.
+- `PlanIds` (`[]string`, optional) — Plans that sell the credit pack. Omitted or empty, every plan sells it. Plans created later sell it too. Each entry is a plan ID (`pln_…`) or a plan code.
 
 ### Request options
 

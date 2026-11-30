@@ -204,6 +204,7 @@ type SubscriptionPlanChangedData struct {
 	Credit          float64        `json:"credit"`
 	Charge          float64        `json:"charge"`
 	TotalCharged    float64        `json:"totalCharged"`
+	CancelReason    *string        `json:"cancelReason"`
 }
 
 // Fired when a cancellation is scheduled for the end of the billing period. The subscription stays active until effectiveAt — do NOT revoke access here. subscription.updated also fires for backward compatibility.
@@ -234,6 +235,7 @@ type SubscriptionPlanChangeScheduledData struct {
 	BillingInterval          *string        `json:"billingInterval"`
 	ScheduledBillingInterval *string        `json:"scheduledBillingInterval"`
 	EffectiveAt              string         `json:"effectiveAt"`
+	CancelReason             *string        `json:"cancelReason"`
 }
 
 // Fired when a scheduled plan change will no longer take effect: it was revoked through the API, the dashboard or the customer portal, an immediate plan change or an immediate cancellation voided it, or a different change replaced it. A replacement also fires subscription.plan_change_scheduled with the new target plan.

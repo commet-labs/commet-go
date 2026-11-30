@@ -25,12 +25,12 @@ type ListAddonsParams struct {
 }
 
 type CreateAddonParams struct {
+	ConsumptionModel string   `json:"consumption_model"`
 	Name             string   `json:"name"`
 	Description      *string  `json:"description,omitempty"`
 	BasePrice        int      `json:"base_price"`
 	FeatureID        string   `json:"feature_id"`
 	PlanIds          []string `json:"plan_ids,omitempty"`
-	ConsumptionModel string   `json:"consumption_model"`
 	IncludedUnits    *int     `json:"included_units,omitempty"`
 	OverageRate      *int     `json:"overage_rate,omitempty"`
 	CreditCost       *int     `json:"credit_cost,omitempty"`
@@ -88,12 +88,12 @@ func (r *AddonsResource) List(ctx context.Context, params *ListAddonsParams) (*A
 // Create a new add-on linked to a feature. Each feature can only be assigned to one add-on.
 func (r *AddonsResource) Create(ctx context.Context, params *CreateAddonParams) (*Addon, error) {
 	body := buildBody(map[string]any{
+		"consumption_model": params.ConsumptionModel,
 		"name":              params.Name,
 		"description":       params.Description,
 		"base_price":        params.BasePrice,
 		"feature_id":        params.FeatureID,
 		"plan_ids":          params.PlanIds,
-		"consumption_model": params.ConsumptionModel,
 		"included_units":    params.IncludedUnits,
 		"overage_rate":      params.OverageRate,
 		"credit_cost":       params.CreditCost,

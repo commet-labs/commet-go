@@ -14,17 +14,11 @@ Publish a draft as the plan's current version, as a new experiment with its own 
 
 - `ID` (`string`, required)
 - `DraftID` (`string`, required)
-- `PublishAs` (`string`, required) — current sells the draft to every new buyer.
-- `Move` (`string`, optional) — What happens to subscribers of earlier versions: keep them, move them at their next renewal, or move them now (features and balance change today, the price at renewal). Nobody moves unless every one of them fits or has a change below.
-- `Changes` (`[]PublishPlanDraftParamsChangesItem`, optional) — Per-subscriber changes that make each one fit, applied at its renewal.
+- `PublishAs` (`string`, required) — current sells the draft to every new buyer. experiment starts an experiment with experimentCode, sold with planCode plan:code. Starting an experiment moves nobody, so it takes no move or changes. experiment_version publishes the next version of the experiment the draft started from.
+- `Move` (`string`, optional) — What happens to subscribers of earlier versions: keep them, move them at their next renewal, or move them now (features and balance change today, the price at renewal). Nobody moves unless every one of them fits or has a change below. Only when `publishAs` is `current` or `experiment_version`. Defaults to `keep` when `publishAs` is `current` or `experiment_version`.
+- `Changes` (`[]PublishPlanDraftParamsChangesItem`, optional) — Per-subscriber changes that make each one fit, applied at its renewal. Only when `publishAs` is `current` or `experiment_version`. Defaults to `[]` when `publishAs` is `current` or `experiment_version`.
+- `ExperimentCode` (`string`, optional) — The experiment's own code, after the plan's code. Required when `publishAs` is `experiment`. Ignored when `publishAs` is `current` or `experiment_version`.
 - `Preview` (`bool`, optional) — Check everything without publishing.
-- `ExperimentCode` (`string`, optional) — The experiment's own code, after the plan's code.
-
-### Valid parameter combinations
-
-- `PublishAs`
-- `PublishAs` + `ExperimentCode`
-- `PublishAs`
 
 ### Request options
 
@@ -271,8 +265,8 @@ Update limits, overage, or enabled status of a feature on a plan.
 - `ID` (`string`, required)
 - `FeatureID` (`string`, required)
 - `Enabled` (`bool`, optional)
-- `IncludedAmount` (`int`, optional)
-- `Unlimited` (`bool`, optional)
+- `IncludedAmount` (`int`, optional) — Must be 0 when `unlimited` is true, sent or already set on the plan feature.
+- `Unlimited` (`bool`, optional) — When true, `includedAmount` must be 0, sent or already set on the plan feature.
 - `Overage` (`UpdatePlanFeatureParamsOverage`, optional)
 - `CreditsPerUnit` (`int | null`, optional)
 
@@ -312,14 +306,14 @@ Attach a feature to a plan with limits, overage, and credits configuration.
 ### Parameters
 
 - `ID` (`string`, required)
-- `FeatureID` (`string`, required)
+- `FeatureID` (`string`, required) — The feature's ID (`ftr_…`) or its code.
 - `Enabled` (`bool`, optional)
-- `IncludedAmount` (`int`, optional)
-- `Unlimited` (`bool`, optional)
+- `IncludedAmount` (`int`, optional) — Must be 0 when `unlimited` is true.
+- `Unlimited` (`bool`, optional) — When true, `includedAmount` must be 0.
 - `Overage` (`AddPlanFeatureParamsOverage`, optional)
-- `CreditsPerUnit` (`int | null`, optional)
+- `CreditsPerUnit` (`int | null`, optional) — Above 0 only on a credits plan.
 - `PricingMode` (`string`, optional)
-- `Margin` (`int | null`, optional)
+- `Margin` (`int | null`, optional) — Required when `overage.enabled` is true, `pricingMode` is `ai_model` and the plan is metered or balance.
 
 ### Request options
 
@@ -416,17 +410,12 @@ Move a list of subscriptions, or every subscription of another version, to a new
 ### Parameters
 
 - `ID` (`string`, required)
-- `SubscriptionIds` (`[]string`, optional) — Public IDs of the subscriptions to move.
+- `SubscriptionIds` (`[]string`, optional) — Public IDs of the subscriptions to move. Required unless `fromVersionId` is sent. Cannot be combined with `fromVersionId`.
+- `FromVersionID` (`string`, optional) — Move every active, trialing and past due subscription on this version of the plan. Another version than `toVersionId`. Required unless `subscriptionIds` is sent. Cannot be combined with `subscriptionIds`.
 - `ToVersionID` (`string`, required) — The version subscribers move to.
 - `Effective` (`string`, required) — now changes features and the included amount today and the price at renewal; period_end moves each subscriber at its next renewal.
 - `Changes` (`[]CreatePlanMoveParamsChangesItem`, optional) — Per-subscriber changes that make each one fit, applied at its renewal.
 - `Preview` (`bool`, optional) — Check every subscriber without moving anyone.
-- `FromVersionID` (`string`, optional) — Move every active, trialing and past due subscription on this version of the plan.
-
-### Valid parameter combinations
-
-- `SubscriptionIds` + `ToVersionID` + `Effective`
-- `FromVersionID` + `ToVersionID` + `Effective`
 
 ### Request options
 
@@ -592,19 +581,14 @@ Add a base price or a selectable market price variant. Variants inherit their ba
 - `ID` (`string`, required)
 - `BillingInterval` (`string`, required)
 - `Metadata` (`map[string]any`, optional)
-- `Price` (`int`, optional)
-- `TrialDays` (`int`, optional)
-- `TrialRequiresPaymentMethod` (`bool`, optional) — Set to false so the price's free trial starts without a payment method. Requires trialDays on the price.
-- `IsDefault` (`bool`, optional)
-- `IncludedBalance` (`int | null`, optional)
-- `IncludedCredits` (`int | null`, optional)
-- `MarketPrices` (`[]AddPlanPriceParamsMarketPricesItem`, optional)
-- `InheritsFromPriceID` (`string`, optional)
-
-### Valid parameter combinations
-
-- `BillingInterval` + `Price`
-- `BillingInterval` + `InheritsFromPriceID` + `MarketPrices`
+- `Price` (`int`, optional) — The base price, in the currency's minor unit. Required unless `inheritsFromPriceId` is sent. Cannot be combined with `inheritsFromPriceId`.
+- `TrialDays` (`int`, optional) — Cannot be combined with `inheritsFromPriceId`.
+- `TrialRequiresPaymentMethod` (`bool`, optional) — Set to false so the price's free trial starts without a payment method. Requires trialDays on the price. Cannot be combined with `inheritsFromPriceId`.
+- `IsDefault` (`bool`, optional) — Cannot be combined with `inheritsFromPriceId`.
+- `IncludedBalance` (`int | null`, optional) — Only on a balance plan. Cannot be combined with `inheritsFromPriceId`.
+- `IncludedCredits` (`int | null`, optional) — Only on a credits plan. Cannot be combined with `inheritsFromPriceId`.
+- `MarketPrices` (`[]AddPlanPriceParamsMarketPricesItem`, optional) — Market price overrides. Optional on a base price, where currency pricing remains the fallback elsewhere. Required when `inheritsFromPriceId` is sent.
+- `InheritsFromPriceID` (`string`, optional) — Makes the price a selectable market price variant of this base price. It inherits the base terms and must override at least one market already configured on the base price. Required unless `price` is sent. Cannot be combined with `price`. Cannot be combined with `trialDays`. Cannot be combined with `trialRequiresPaymentMethod`. Cannot be combined with `isDefault`. Cannot be combined with `includedBalance`. Cannot be combined with `includedCredits`.
 
 ### Request options
 
@@ -676,7 +660,7 @@ Update a plan's name, description, visibility, default status, metadata, overage
 - `UnlimitedPlanBalance` (`bool`, optional) — Balance plans only. true makes the plan balance unlimited: usage never spends it, only planBalanceLimit caps it, and every price and country includes no balance. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
 - `PlanBalanceLimit` (`UpdatePlanParamsPlanBalanceLimit | null`, optional) — Balance plans only. The most plan balance a subscription spends per day or per week, in USD cents; null removes the limit. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
 - `BlockOnExhaustion` (`bool`, optional) — Credits and balance plans only. false lets usage continue past the plan and purchased amounts and bills the missing amount as overage at the next renewal; a credits plan bills it at the price per credit and needs one. Trials and free plans always stop, so free plans accept only true. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
-- `IsDefault` (`bool`, optional) — Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends from the customer portal, a revoked payment authorization or exhausted dunning moves to it instead of canceling. Requires a free plan in a plan group; replaces the group's previous default plan. false unmarks it.
+- `IsDefault` (`bool`, optional) — Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling. Requires a free plan in a plan group; replaces the group's previous default plan. false unmarks it.
 
 ### Request options
 
@@ -840,7 +824,7 @@ Create a new plan with optional consumption model, visibility, plan group assign
 - `UnlimitedPlanBalance` (`bool`, optional) — Balance plans only. true makes the plan balance unlimited: usage never spends it, only planBalanceLimit caps it, and every price and country includes no balance. Omitted means false.
 - `PlanBalanceLimit` (`CreatePlanParamsPlanBalanceLimit | null`, optional) — Balance plans only. The most plan balance a subscription spends per day or per week, in USD cents; omitted or null means no limit.
 - `PlanGroupID` (`string`, optional)
-- `IsDefault` (`bool`, optional) — Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends from the customer portal, a revoked payment authorization or exhausted dunning moves to it instead of canceling. Requires a free plan with a planGroupId; replaces the group's previous default plan.
+- `IsDefault` (`bool`, optional) — Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling. Requires a free plan with a planGroupId; replaces the group's previous default plan.
 - `Metadata` (`map[string]any`, optional)
 
 ### Request options

@@ -12,14 +12,9 @@ Generate a customer portal URL. Exactly one identifier (email or customerId) is 
 
 ### Parameters
 
-- `Email` (`string`, optional)
+- `Email` (`string`, optional) — Required unless `customerId` is sent. Cannot be combined with `customerId`.
+- `CustomerID` (`string`, optional) — Required unless `email` is sent. Cannot be combined with `email`.
 - `ReturnURL` (`string`, optional)
-- `CustomerID` (`string`, optional)
-
-### Valid parameter combinations
-
-- `Email`
-- `CustomerID`
 
 ### Request options
 

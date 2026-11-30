@@ -23,18 +23,18 @@ type RevokePlanGrantParams struct {
 }
 
 type UpdatePlanGrantParams struct {
-	Reason         string  `json:"reason"`
 	Duration       string  `json:"duration"`
+	Reason         string  `json:"reason"`
 	DurationCycles *int    `json:"duration_cycles,omitempty"`
 	ExpiresAt      *string `json:"expires_at,omitempty"`
 	IdempotencyKey string  `json:"-"`
 }
 
 type CreatePlanGrantParams struct {
+	Duration       string  `json:"duration"`
 	SubscriptionID string  `json:"subscription_id"`
 	PlanID         string  `json:"plan_id"`
 	Reason         string  `json:"reason"`
-	Duration       string  `json:"duration"`
 	DurationCycles *int    `json:"duration_cycles,omitempty"`
 	ExpiresAt      *string `json:"expires_at,omitempty"`
 	IdempotencyKey string  `json:"-"`
@@ -115,8 +115,8 @@ func (r *CustomersResource) RevokePlanGrant(ctx context.Context, id string, gran
 // Keep the overlay for a number of the subscription's existing billing cycles, set an exact deadline, or leave it active until revoked. The billing anchor is never reset.
 func (r *CustomersResource) UpdatePlanGrant(ctx context.Context, id string, grantID string, params *UpdatePlanGrantParams) (*PlanGrant, error) {
 	body := buildBody(map[string]any{
-		"reason":          params.Reason,
 		"duration":        params.Duration,
+		"reason":          params.Reason,
 		"duration_cycles": params.DurationCycles,
 		"expires_at":      params.ExpiresAt,
 	})
@@ -131,10 +131,10 @@ func (r *CustomersResource) ListPlanGrants(ctx context.Context, id string) (*Cus
 // Temporarily expand an active subscription's feature access using a higher plan in the same plan group. Billing, prices, periods, invoices, and the base subscription remain unchanged.
 func (r *CustomersResource) CreatePlanGrant(ctx context.Context, id string, params *CreatePlanGrantParams) (*PlanGrant, error) {
 	body := buildBody(map[string]any{
+		"duration":        params.Duration,
 		"subscription_id": params.SubscriptionID,
 		"plan_id":         params.PlanID,
 		"reason":          params.Reason,
-		"duration":        params.Duration,
 		"duration_cycles": params.DurationCycles,
 		"expires_at":      params.ExpiresAt,
 	})

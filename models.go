@@ -354,121 +354,20 @@ type CreatedWebhook struct {
 }
 
 type CreateOfferParamsPhasesItem struct {
-	Value any
+	Type             string                                   `json:"type"`
+	DurationCycles   *int                                     `json:"duration_cycles"`
+	DurationInterval *string                                  `json:"duration_interval,omitempty"`
+	Percentage       *int                                     `json:"percentage,omitempty"`
+	Amounts          []CreateOfferParamsPhasesItemAmountsItem `json:"amounts,omitempty"`
+	Prices           []CreateOfferParamsPhasesItemPricesItem  `json:"prices,omitempty"`
 }
 
-func (value *CreateOfferParamsPhasesItem) UnmarshalJSON(data []byte) error {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return err
-	}
-	var discriminator string
-	if raw, ok := fields["type"]; ok {
-		if err := json.Unmarshal(raw, &discriminator); err != nil {
-			return err
-		}
-	}
-	switch discriminator {
-	case "percentage":
-		var decoded CreateOfferParamsPhasesItemVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	case "amount_off":
-		var decoded CreateOfferParamsPhasesItemVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	case "fixed_price":
-		var decoded CreateOfferParamsPhasesItemVariant3
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "duration_cycles", "percentage") {
-		var decoded CreateOfferParamsPhasesItemVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "duration_cycles", "amounts") {
-		var decoded CreateOfferParamsPhasesItemVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "duration_cycles", "prices") {
-		var decoded CreateOfferParamsPhasesItemVariant3
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	var decoded CreateOfferParamsPhasesItemVariant1
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-	value.Value = decoded
-	return nil
-}
-
-func (value CreateOfferParamsPhasesItem) MarshalJSON() ([]byte, error) {
-	return json.Marshal(value.Value)
-}
-
-func (value CreateOfferParamsPhasesItem) AsCreateOfferParamsPhasesItemVariant1() (CreateOfferParamsPhasesItemVariant1, bool) {
-	decoded, ok := value.Value.(CreateOfferParamsPhasesItemVariant1)
-	return decoded, ok
-}
-
-func (value CreateOfferParamsPhasesItem) AsCreateOfferParamsPhasesItemVariant2() (CreateOfferParamsPhasesItemVariant2, bool) {
-	decoded, ok := value.Value.(CreateOfferParamsPhasesItemVariant2)
-	return decoded, ok
-}
-
-func (value CreateOfferParamsPhasesItem) AsCreateOfferParamsPhasesItemVariant3() (CreateOfferParamsPhasesItemVariant3, bool) {
-	decoded, ok := value.Value.(CreateOfferParamsPhasesItemVariant3)
-	return decoded, ok
-}
-
-type CreateOfferParamsPhasesItemVariant1 struct {
-	Type             string  `json:"type"`
-	DurationCycles   *int    `json:"duration_cycles"`
-	DurationInterval *string `json:"duration_interval,omitempty"`
-	Percentage       int     `json:"percentage"`
-}
-
-type CreateOfferParamsPhasesItemVariant2 struct {
-	Type             string                                           `json:"type"`
-	DurationCycles   *int                                             `json:"duration_cycles"`
-	DurationInterval *string                                          `json:"duration_interval,omitempty"`
-	Amounts          []CreateOfferParamsPhasesItemVariant2AmountsItem `json:"amounts"`
-}
-
-type CreateOfferParamsPhasesItemVariant2AmountsItem struct {
+type CreateOfferParamsPhasesItemAmountsItem struct {
 	Currency string `json:"currency"`
 	Amount   int    `json:"amount"`
 }
 
-type CreateOfferParamsPhasesItemVariant3 struct {
-	Type             string                                          `json:"type"`
-	DurationCycles   *int                                            `json:"duration_cycles"`
-	DurationInterval *string                                         `json:"duration_interval,omitempty"`
-	Prices           []CreateOfferParamsPhasesItemVariant3PricesItem `json:"prices"`
-}
-
-type CreateOfferParamsPhasesItemVariant3PricesItem struct {
+type CreateOfferParamsPhasesItemPricesItem struct {
 	Currency string `json:"currency"`
 	Amount   int    `json:"amount"`
 }
@@ -531,159 +430,13 @@ type CreatePlanParamsPlanCreditLimit struct {
 }
 
 type CreatePlanParamsUnusedPlanBalance struct {
-	Value any
-}
-
-func (value *CreatePlanParamsUnusedPlanBalance) UnmarshalJSON(data []byte) error {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return err
-	}
-	var discriminator string
-	if raw, ok := fields["type"]; ok {
-		if err := json.Unmarshal(raw, &discriminator); err != nil {
-			return err
-		}
-	}
-	switch discriminator {
-	case "expire":
-		var decoded CreatePlanParamsUnusedPlanBalanceVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	case "roll_over":
-		var decoded CreatePlanParamsUnusedPlanBalanceVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "max_plan_balance") {
-		var decoded CreatePlanParamsUnusedPlanBalanceVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type") {
-		var decoded CreatePlanParamsUnusedPlanBalanceVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	var decoded CreatePlanParamsUnusedPlanBalanceVariant1
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-	value.Value = decoded
-	return nil
-}
-
-func (value CreatePlanParamsUnusedPlanBalance) MarshalJSON() ([]byte, error) {
-	return json.Marshal(value.Value)
-}
-
-func (value CreatePlanParamsUnusedPlanBalance) AsCreatePlanParamsUnusedPlanBalanceVariant1() (CreatePlanParamsUnusedPlanBalanceVariant1, bool) {
-	decoded, ok := value.Value.(CreatePlanParamsUnusedPlanBalanceVariant1)
-	return decoded, ok
-}
-
-func (value CreatePlanParamsUnusedPlanBalance) AsCreatePlanParamsUnusedPlanBalanceVariant2() (CreatePlanParamsUnusedPlanBalanceVariant2, bool) {
-	decoded, ok := value.Value.(CreatePlanParamsUnusedPlanBalanceVariant2)
-	return decoded, ok
-}
-
-type CreatePlanParamsUnusedPlanBalanceVariant1 struct {
-	Type string `json:"type"`
-}
-
-type CreatePlanParamsUnusedPlanBalanceVariant2 struct {
 	Type           string `json:"type"`
-	MaxPlanBalance *int   `json:"max_plan_balance"`
+	MaxPlanBalance *int   `json:"max_plan_balance,omitempty"`
 }
 
 type CreatePlanParamsUnusedPlanCredits struct {
-	Value any
-}
-
-func (value *CreatePlanParamsUnusedPlanCredits) UnmarshalJSON(data []byte) error {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return err
-	}
-	var discriminator string
-	if raw, ok := fields["type"]; ok {
-		if err := json.Unmarshal(raw, &discriminator); err != nil {
-			return err
-		}
-	}
-	switch discriminator {
-	case "expire":
-		var decoded CreatePlanParamsUnusedPlanCreditsVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	case "roll_over":
-		var decoded CreatePlanParamsUnusedPlanCreditsVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "max_plan_credits") {
-		var decoded CreatePlanParamsUnusedPlanCreditsVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type") {
-		var decoded CreatePlanParamsUnusedPlanCreditsVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	var decoded CreatePlanParamsUnusedPlanCreditsVariant1
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-	value.Value = decoded
-	return nil
-}
-
-func (value CreatePlanParamsUnusedPlanCredits) MarshalJSON() ([]byte, error) {
-	return json.Marshal(value.Value)
-}
-
-func (value CreatePlanParamsUnusedPlanCredits) AsCreatePlanParamsUnusedPlanCreditsVariant1() (CreatePlanParamsUnusedPlanCreditsVariant1, bool) {
-	decoded, ok := value.Value.(CreatePlanParamsUnusedPlanCreditsVariant1)
-	return decoded, ok
-}
-
-func (value CreatePlanParamsUnusedPlanCredits) AsCreatePlanParamsUnusedPlanCreditsVariant2() (CreatePlanParamsUnusedPlanCreditsVariant2, bool) {
-	decoded, ok := value.Value.(CreatePlanParamsUnusedPlanCreditsVariant2)
-	return decoded, ok
-}
-
-type CreatePlanParamsUnusedPlanCreditsVariant1 struct {
-	Type string `json:"type"`
-}
-
-type CreatePlanParamsUnusedPlanCreditsVariant2 struct {
 	Type           string `json:"type"`
-	MaxPlanCredits *int   `json:"max_plan_credits"`
+	MaxPlanCredits *int   `json:"max_plan_credits,omitempty"`
 }
 
 type CreatePlanVersionParamsCurrenciesItem struct {
@@ -1415,18 +1168,20 @@ type MarketsListResult struct {
 }
 
 type Offer struct {
-	ID        string            `json:"id"`
-	Name      string            `json:"name"`
-	Phases    []OfferPhasesItem `json:"phases"`
-	Metadata  map[string]any    `json:"metadata"`
-	StartsAt  *string           `json:"starts_at"`
-	EndsAt    *string           `json:"ends_at"`
-	Active    bool              `json:"active"`
-	ManagedBy ManagedBy         `json:"managed_by"`
-	CreatedAt string            `json:"created_at"`
-	UpdatedAt string            `json:"updated_at"`
-	Object    string            `json:"object"`
-	Livemode  bool              `json:"livemode"`
+	ID              string            `json:"id"`
+	Name            string            `json:"name"`
+	Phases          []OfferPhasesItem `json:"phases"`
+	Metadata        map[string]any    `json:"metadata"`
+	StartsAt        *string           `json:"starts_at"`
+	EndsAt          *string           `json:"ends_at"`
+	Active          bool              `json:"active"`
+	PlanIds         []string          `json:"plan_ids"`
+	BillingInterval *string           `json:"billing_interval"`
+	ManagedBy       ManagedBy         `json:"managed_by"`
+	CreatedAt       string            `json:"created_at"`
+	UpdatedAt       string            `json:"updated_at"`
+	Object          string            `json:"object"`
+	Livemode        bool              `json:"livemode"`
 }
 
 type OfferPhasesItem struct {
@@ -4898,121 +4653,20 @@ type UpdateCustomerParamsAddress struct {
 }
 
 type UpdateOfferParamsPhasesItem struct {
-	Value any
+	Type             string                                   `json:"type"`
+	DurationCycles   *int                                     `json:"duration_cycles"`
+	DurationInterval *string                                  `json:"duration_interval,omitempty"`
+	Percentage       *int                                     `json:"percentage,omitempty"`
+	Amounts          []UpdateOfferParamsPhasesItemAmountsItem `json:"amounts,omitempty"`
+	Prices           []UpdateOfferParamsPhasesItemPricesItem  `json:"prices,omitempty"`
 }
 
-func (value *UpdateOfferParamsPhasesItem) UnmarshalJSON(data []byte) error {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return err
-	}
-	var discriminator string
-	if raw, ok := fields["type"]; ok {
-		if err := json.Unmarshal(raw, &discriminator); err != nil {
-			return err
-		}
-	}
-	switch discriminator {
-	case "percentage":
-		var decoded UpdateOfferParamsPhasesItemVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	case "amount_off":
-		var decoded UpdateOfferParamsPhasesItemVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	case "fixed_price":
-		var decoded UpdateOfferParamsPhasesItemVariant3
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "duration_cycles", "percentage") {
-		var decoded UpdateOfferParamsPhasesItemVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "duration_cycles", "amounts") {
-		var decoded UpdateOfferParamsPhasesItemVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "duration_cycles", "prices") {
-		var decoded UpdateOfferParamsPhasesItemVariant3
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	var decoded UpdateOfferParamsPhasesItemVariant1
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-	value.Value = decoded
-	return nil
-}
-
-func (value UpdateOfferParamsPhasesItem) MarshalJSON() ([]byte, error) {
-	return json.Marshal(value.Value)
-}
-
-func (value UpdateOfferParamsPhasesItem) AsUpdateOfferParamsPhasesItemVariant1() (UpdateOfferParamsPhasesItemVariant1, bool) {
-	decoded, ok := value.Value.(UpdateOfferParamsPhasesItemVariant1)
-	return decoded, ok
-}
-
-func (value UpdateOfferParamsPhasesItem) AsUpdateOfferParamsPhasesItemVariant2() (UpdateOfferParamsPhasesItemVariant2, bool) {
-	decoded, ok := value.Value.(UpdateOfferParamsPhasesItemVariant2)
-	return decoded, ok
-}
-
-func (value UpdateOfferParamsPhasesItem) AsUpdateOfferParamsPhasesItemVariant3() (UpdateOfferParamsPhasesItemVariant3, bool) {
-	decoded, ok := value.Value.(UpdateOfferParamsPhasesItemVariant3)
-	return decoded, ok
-}
-
-type UpdateOfferParamsPhasesItemVariant1 struct {
-	Type             string  `json:"type"`
-	DurationCycles   *int    `json:"duration_cycles"`
-	DurationInterval *string `json:"duration_interval,omitempty"`
-	Percentage       int     `json:"percentage"`
-}
-
-type UpdateOfferParamsPhasesItemVariant2 struct {
-	Type             string                                           `json:"type"`
-	DurationCycles   *int                                             `json:"duration_cycles"`
-	DurationInterval *string                                          `json:"duration_interval,omitempty"`
-	Amounts          []UpdateOfferParamsPhasesItemVariant2AmountsItem `json:"amounts"`
-}
-
-type UpdateOfferParamsPhasesItemVariant2AmountsItem struct {
+type UpdateOfferParamsPhasesItemAmountsItem struct {
 	Currency string `json:"currency"`
 	Amount   int    `json:"amount"`
 }
 
-type UpdateOfferParamsPhasesItemVariant3 struct {
-	Type             string                                          `json:"type"`
-	DurationCycles   *int                                            `json:"duration_cycles"`
-	DurationInterval *string                                         `json:"duration_interval,omitempty"`
-	Prices           []UpdateOfferParamsPhasesItemVariant3PricesItem `json:"prices"`
-}
-
-type UpdateOfferParamsPhasesItemVariant3PricesItem struct {
+type UpdateOfferParamsPhasesItemPricesItem struct {
 	Currency string `json:"currency"`
 	Amount   int    `json:"amount"`
 }
@@ -5030,175 +4684,22 @@ type UpdatePlanDraftParamsCountriesItem struct {
 }
 
 type UpdatePlanDraftParamsCountriesItemAddonPricesItem struct {
-	Value any
-}
-
-func (value *UpdatePlanDraftParamsCountriesItemAddonPricesItem) UnmarshalJSON(data []byte) error {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return err
-	}
-	if hasJSONFields(fields, "addon_id", "price") {
-		var decoded UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "addon_id", "follow_base") {
-		var decoded UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	var decoded UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-	value.Value = decoded
-	return nil
-}
-
-func (value UpdatePlanDraftParamsCountriesItemAddonPricesItem) MarshalJSON() ([]byte, error) {
-	return json.Marshal(value.Value)
-}
-
-func (value UpdatePlanDraftParamsCountriesItemAddonPricesItem) AsUpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1() (UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1, bool) {
-	decoded, ok := value.Value.(UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1)
-	return decoded, ok
-}
-
-func (value UpdatePlanDraftParamsCountriesItemAddonPricesItem) AsUpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2() (UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2, bool) {
-	decoded, ok := value.Value.(UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2)
-	return decoded, ok
-}
-
-type UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant1 struct {
-	AddonID string `json:"addon_id"`
-	Price   int    `json:"price"`
-}
-
-type UpdatePlanDraftParamsCountriesItemAddonPricesItemVariant2 struct {
 	AddonID    string `json:"addon_id"`
-	FollowBase any    `json:"follow_base"`
+	Price      *int   `json:"price,omitempty"`
+	FollowBase any    `json:"follow_base,omitempty"`
 }
 
 type UpdatePlanDraftParamsCountriesItemCreditPackPricesItem struct {
-	Value any
-}
-
-func (value *UpdatePlanDraftParamsCountriesItemCreditPackPricesItem) UnmarshalJSON(data []byte) error {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return err
-	}
-	if hasJSONFields(fields, "credit_pack_id", "price") {
-		var decoded UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "credit_pack_id", "follow_base") {
-		var decoded UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	var decoded UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-	value.Value = decoded
-	return nil
-}
-
-func (value UpdatePlanDraftParamsCountriesItemCreditPackPricesItem) MarshalJSON() ([]byte, error) {
-	return json.Marshal(value.Value)
-}
-
-func (value UpdatePlanDraftParamsCountriesItemCreditPackPricesItem) AsUpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1() (UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1, bool) {
-	decoded, ok := value.Value.(UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1)
-	return decoded, ok
-}
-
-func (value UpdatePlanDraftParamsCountriesItemCreditPackPricesItem) AsUpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2() (UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2, bool) {
-	decoded, ok := value.Value.(UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2)
-	return decoded, ok
-}
-
-type UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant1 struct {
 	CreditPackID string `json:"credit_pack_id"`
-	Price        int    `json:"price"`
-}
-
-type UpdatePlanDraftParamsCountriesItemCreditPackPricesItemVariant2 struct {
-	CreditPackID string `json:"credit_pack_id"`
-	FollowBase   any    `json:"follow_base"`
+	Price        *int   `json:"price,omitempty"`
+	FollowBase   any    `json:"follow_base,omitempty"`
 }
 
 type UpdatePlanDraftParamsCountriesItemPricesItem struct {
-	Value any
-}
-
-func (value *UpdatePlanDraftParamsCountriesItemPricesItem) UnmarshalJSON(data []byte) error {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return err
-	}
-	if hasJSONFields(fields, "billing_interval", "price") {
-		var decoded UpdatePlanDraftParamsCountriesItemPricesItemVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "billing_interval", "follow_base") {
-		var decoded UpdatePlanDraftParamsCountriesItemPricesItemVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	var decoded UpdatePlanDraftParamsCountriesItemPricesItemVariant1
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-	value.Value = decoded
-	return nil
-}
-
-func (value UpdatePlanDraftParamsCountriesItemPricesItem) MarshalJSON() ([]byte, error) {
-	return json.Marshal(value.Value)
-}
-
-func (value UpdatePlanDraftParamsCountriesItemPricesItem) AsUpdatePlanDraftParamsCountriesItemPricesItemVariant1() (UpdatePlanDraftParamsCountriesItemPricesItemVariant1, bool) {
-	decoded, ok := value.Value.(UpdatePlanDraftParamsCountriesItemPricesItemVariant1)
-	return decoded, ok
-}
-
-func (value UpdatePlanDraftParamsCountriesItemPricesItem) AsUpdatePlanDraftParamsCountriesItemPricesItemVariant2() (UpdatePlanDraftParamsCountriesItemPricesItemVariant2, bool) {
-	decoded, ok := value.Value.(UpdatePlanDraftParamsCountriesItemPricesItemVariant2)
-	return decoded, ok
-}
-
-type UpdatePlanDraftParamsCountriesItemPricesItemVariant1 struct {
 	BillingInterval string `json:"billing_interval"`
-	Price           int    `json:"price"`
+	Price           *int   `json:"price,omitempty"`
 	IncludedBalance *int   `json:"included_balance,omitempty"`
-}
-
-type UpdatePlanDraftParamsCountriesItemPricesItemVariant2 struct {
-	BillingInterval string `json:"billing_interval"`
-	FollowBase      any    `json:"follow_base"`
+	FollowBase      any    `json:"follow_base,omitempty"`
 }
 
 type UpdatePlanDraftParamsPricesItem struct {
@@ -5247,159 +4748,13 @@ type UpdatePlanParamsPlanCreditLimit struct {
 }
 
 type UpdatePlanParamsUnusedPlanBalance struct {
-	Value any
-}
-
-func (value *UpdatePlanParamsUnusedPlanBalance) UnmarshalJSON(data []byte) error {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return err
-	}
-	var discriminator string
-	if raw, ok := fields["type"]; ok {
-		if err := json.Unmarshal(raw, &discriminator); err != nil {
-			return err
-		}
-	}
-	switch discriminator {
-	case "expire":
-		var decoded UpdatePlanParamsUnusedPlanBalanceVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	case "roll_over":
-		var decoded UpdatePlanParamsUnusedPlanBalanceVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "max_plan_balance") {
-		var decoded UpdatePlanParamsUnusedPlanBalanceVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type") {
-		var decoded UpdatePlanParamsUnusedPlanBalanceVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	var decoded UpdatePlanParamsUnusedPlanBalanceVariant1
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-	value.Value = decoded
-	return nil
-}
-
-func (value UpdatePlanParamsUnusedPlanBalance) MarshalJSON() ([]byte, error) {
-	return json.Marshal(value.Value)
-}
-
-func (value UpdatePlanParamsUnusedPlanBalance) AsUpdatePlanParamsUnusedPlanBalanceVariant1() (UpdatePlanParamsUnusedPlanBalanceVariant1, bool) {
-	decoded, ok := value.Value.(UpdatePlanParamsUnusedPlanBalanceVariant1)
-	return decoded, ok
-}
-
-func (value UpdatePlanParamsUnusedPlanBalance) AsUpdatePlanParamsUnusedPlanBalanceVariant2() (UpdatePlanParamsUnusedPlanBalanceVariant2, bool) {
-	decoded, ok := value.Value.(UpdatePlanParamsUnusedPlanBalanceVariant2)
-	return decoded, ok
-}
-
-type UpdatePlanParamsUnusedPlanBalanceVariant1 struct {
-	Type string `json:"type"`
-}
-
-type UpdatePlanParamsUnusedPlanBalanceVariant2 struct {
 	Type           string `json:"type"`
-	MaxPlanBalance *int   `json:"max_plan_balance"`
+	MaxPlanBalance *int   `json:"max_plan_balance,omitempty"`
 }
 
 type UpdatePlanParamsUnusedPlanCredits struct {
-	Value any
-}
-
-func (value *UpdatePlanParamsUnusedPlanCredits) UnmarshalJSON(data []byte) error {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(data, &fields); err != nil {
-		return err
-	}
-	var discriminator string
-	if raw, ok := fields["type"]; ok {
-		if err := json.Unmarshal(raw, &discriminator); err != nil {
-			return err
-		}
-	}
-	switch discriminator {
-	case "expire":
-		var decoded UpdatePlanParamsUnusedPlanCreditsVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	case "roll_over":
-		var decoded UpdatePlanParamsUnusedPlanCreditsVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type", "max_plan_credits") {
-		var decoded UpdatePlanParamsUnusedPlanCreditsVariant2
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	if hasJSONFields(fields, "type") {
-		var decoded UpdatePlanParamsUnusedPlanCreditsVariant1
-		if err := json.Unmarshal(data, &decoded); err != nil {
-			return err
-		}
-		value.Value = decoded
-		return nil
-	}
-	var decoded UpdatePlanParamsUnusedPlanCreditsVariant1
-	if err := json.Unmarshal(data, &decoded); err != nil {
-		return err
-	}
-	value.Value = decoded
-	return nil
-}
-
-func (value UpdatePlanParamsUnusedPlanCredits) MarshalJSON() ([]byte, error) {
-	return json.Marshal(value.Value)
-}
-
-func (value UpdatePlanParamsUnusedPlanCredits) AsUpdatePlanParamsUnusedPlanCreditsVariant1() (UpdatePlanParamsUnusedPlanCreditsVariant1, bool) {
-	decoded, ok := value.Value.(UpdatePlanParamsUnusedPlanCreditsVariant1)
-	return decoded, ok
-}
-
-func (value UpdatePlanParamsUnusedPlanCredits) AsUpdatePlanParamsUnusedPlanCreditsVariant2() (UpdatePlanParamsUnusedPlanCreditsVariant2, bool) {
-	decoded, ok := value.Value.(UpdatePlanParamsUnusedPlanCreditsVariant2)
-	return decoded, ok
-}
-
-type UpdatePlanParamsUnusedPlanCreditsVariant1 struct {
-	Type string `json:"type"`
-}
-
-type UpdatePlanParamsUnusedPlanCreditsVariant2 struct {
 	Type           string `json:"type"`
-	MaxPlanCredits *int   `json:"max_plan_credits"`
+	MaxPlanCredits *int   `json:"max_plan_credits,omitempty"`
 }
 
 type UpdatePlanPriceParamsMarketPricesItem struct {

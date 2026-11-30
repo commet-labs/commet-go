@@ -9,8 +9,8 @@ type PublishPlanDraftParams struct {
 	PublishAs      string                              `json:"publish_as"`
 	Move           *string                             `json:"move,omitempty"`
 	Changes        []PublishPlanDraftParamsChangesItem `json:"changes,omitempty"`
-	Preview        *bool                               `json:"preview,omitempty"`
 	ExperimentCode *string                             `json:"experiment_code,omitempty"`
+	Preview        *bool                               `json:"preview,omitempty"`
 	IdempotencyKey string                              `json:"-"`
 }
 
@@ -86,11 +86,11 @@ type CancelPlanMoveSubscriptionParams struct {
 
 type CreatePlanMoveParams struct {
 	SubscriptionIds []string                          `json:"subscription_ids,omitempty"`
+	FromVersionID   *string                           `json:"from_version_id,omitempty"`
 	ToVersionID     string                            `json:"to_version_id"`
 	Effective       string                            `json:"effective"`
 	Changes         []CreatePlanMoveParamsChangesItem `json:"changes,omitempty"`
 	Preview         *bool                             `json:"preview,omitempty"`
-	FromVersionID   *string                           `json:"from_version_id,omitempty"`
 	IdempotencyKey  string                            `json:"-"`
 }
 
@@ -213,8 +213,8 @@ func (r *PlansResource) PublishDraft(ctx context.Context, id string, draftID str
 		"publish_as":      params.PublishAs,
 		"move":            params.Move,
 		"changes":         params.Changes,
-		"preview":         params.Preview,
 		"experiment_code": params.ExperimentCode,
+		"preview":         params.Preview,
 	})
 	return parseDirectResponse[PlanDraftPublication](r.http.post(ctx, fmt.Sprintf("/plans/%s/drafts/%s/publish", id, draftID), body, params.IdempotencyKey))
 }
@@ -357,11 +357,11 @@ func (r *PlansResource) ListMoves(ctx context.Context, id string) (*PlansListMov
 func (r *PlansResource) CreateMove(ctx context.Context, id string, params *CreatePlanMoveParams) (*PlanMove, error) {
 	body := buildBody(map[string]any{
 		"subscription_ids": params.SubscriptionIds,
+		"from_version_id":  params.FromVersionID,
 		"to_version_id":    params.ToVersionID,
 		"effective":        params.Effective,
 		"changes":          params.Changes,
 		"preview":          params.Preview,
-		"from_version_id":  params.FromVersionID,
 	})
 	return parseDirectResponse[PlanMove](r.http.post(ctx, fmt.Sprintf("/plans/%s/moves", id), body, params.IdempotencyKey))
 }
