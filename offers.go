@@ -46,6 +46,9 @@ func (r *OffersResource) Get(ctx context.Context, id string) (*Offer, error) {
 
 // Replace reusable offer terms. Existing applications keep their immutable accepted terms.
 func (r *OffersResource) Update(ctx context.Context, id string, params *UpdateOfferParams) (*Offer, error) {
+	if params == nil {
+		params = &UpdateOfferParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":             params.Name,
 		"phases":           params.Phases,
@@ -66,6 +69,9 @@ func (r *OffersResource) Delete(ctx context.Context, id string) (*DeletedOffer, 
 
 // List reusable offer terms. Offers are independent from plans, prices, eligibility, and distribution channels.
 func (r *OffersResource) List(ctx context.Context, params *ListOffersParams) (*OffersListResult, error) {
+	if params == nil {
+		params = &ListOffersParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -81,6 +87,9 @@ func (r *OffersResource) List(ctx context.Context, params *ListOffersParams) (*O
 
 // Create reusable offer terms. An offer applies to any plan and billing interval unless `planIds` or `billingInterval` limit it.
 func (r *OffersResource) Create(ctx context.Context, params *CreateOfferParams) (*Offer, error) {
+	if params == nil {
+		params = &CreateOfferParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":             params.Name,
 		"phases":           params.Phases,

@@ -18,6 +18,9 @@ type TestClockResource struct {
 
 // Deprecated: POST /test-clock now advances time and processes every due billing deadline in one durable run.
 func (r *TestClockResource) ProcessBilling(ctx context.Context, params *ProcessTestClockBillingParams) (*struct{}, error) {
+	if params == nil {
+		params = &ProcessTestClockBillingParams{}
+	}
 	return parseDirectResponse[struct{}](r.http.post(ctx, "/test-clock/process-billing", nil, params.IdempotencyKey))
 }
 
@@ -28,6 +31,9 @@ func (r *TestClockResource) Get(ctx context.Context) (*TestClock, error) {
 
 // Starts a durable run that moves the test clock forward and processes every billing deadline due before the target time. Poll GET /test-clock for progress and terminal results. Sandbox only.
 func (r *TestClockResource) Advance(ctx context.Context, params *AdvanceTestClockParams) (*TestClockRun, error) {
+	if params == nil {
+		params = &AdvanceTestClockParams{}
+	}
 	body := buildBody(map[string]any{
 		"advance_days": params.AdvanceDays,
 		"frozen_time":  params.FrozenTime,

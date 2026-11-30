@@ -40,6 +40,9 @@ type PaymentsResource struct {
 
 // Cancel a pending payment link so it can no longer be paid. Only a link that has not been paid or started processing can be canceled; canceling an already canceled link is a no-op. Charges cannot be canceled.
 func (r *PaymentsResource) Cancel(ctx context.Context, id string, params *CancelPaymentParams) (*Payment, error) {
+	if params == nil {
+		params = &CancelPaymentParams{}
+	}
 	return parseDirectResponse[Payment](r.http.post(ctx, fmt.Sprintf("/payments/%s/cancel", id), map[string]any{}, params.IdempotencyKey))
 }
 
@@ -50,6 +53,9 @@ func (r *PaymentsResource) Get(ctx context.Context, id string) (*Payment, error)
 
 // Charge a customer's vaulted payment method off-session. Calculates tax, generates an invoice, and sends a receipt. Requires the customer to have a subscription in active, trialing, or past_due state.
 func (r *PaymentsResource) Charge(ctx context.Context, params *ChargePaymentParams) (*Payment, error) {
+	if params == nil {
+		params = &ChargePaymentParams{}
+	}
 	body := buildBody(map[string]any{
 		"customer_id": params.CustomerID,
 		"amount":      params.Amount,
@@ -62,6 +68,9 @@ func (r *PaymentsResource) Charge(ctx context.Context, params *ChargePaymentPara
 
 // List payments with cursor-based pagination. Filter by customer.
 func (r *PaymentsResource) List(ctx context.Context, params *ListPaymentsParams) (*PaymentsListResult, error) {
+	if params == nil {
+		params = &ListPaymentsParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -77,6 +86,9 @@ func (r *PaymentsResource) List(ctx context.Context, params *ListPaymentsParams)
 
 // Create a hosted payment link. Returns a url the customer opens to pay with any card. Calculates tax, generates an invoice, and vaults the payment method on confirmation. No subscription or plan required.
 func (r *PaymentsResource) Create(ctx context.Context, params *CreatePaymentParams) (*Payment, error) {
+	if params == nil {
+		params = &CreatePaymentParams{}
+	}
 	body := buildBody(map[string]any{
 		"amount":      params.Amount,
 		"currency":    params.Currency,

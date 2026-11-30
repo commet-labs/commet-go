@@ -27,6 +27,9 @@ type TransactionsResource struct {
 
 // Refund a positive amount in the payment currency’s smallest unit, or omit amount to refund the remaining amount. Returns the refund resource with its actual status.
 func (r *TransactionsResource) Refund(ctx context.Context, id string, params *RefundTransactionParams) (*Refund, error) {
+	if params == nil {
+		params = &RefundTransactionParams{}
+	}
 	body := buildBody(map[string]any{
 		"amount": params.Amount,
 	})
@@ -35,6 +38,9 @@ func (r *TransactionsResource) Refund(ctx context.Context, id string, params *Re
 
 // Retry a failed subscription renewal and return an honest retry result. The original failed transaction remains immutable.
 func (r *TransactionsResource) Retry(ctx context.Context, id string, params *RetryTransactionParams) (*TransactionRetry, error) {
+	if params == nil {
+		params = &RetryTransactionParams{}
+	}
 	return parseDirectResponse[TransactionRetry](r.http.post(ctx, fmt.Sprintf("/transactions/%s/retry", id), map[string]any{}, params.IdempotencyKey))
 }
 
@@ -45,6 +51,9 @@ func (r *TransactionsResource) Get(ctx context.Context, id string) (*Transaction
 
 // List payment transactions with cursor-based pagination. Filter by status or customer email.
 func (r *TransactionsResource) List(ctx context.Context, params *ListTransactionsParams) (*TransactionsListResult, error) {
+	if params == nil {
+		params = &ListTransactionsParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor

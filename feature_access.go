@@ -19,6 +19,9 @@ type FeatureAccessResource struct {
 
 // Get one feature's access and current usage for a customer. To evaluate a prospective consumption, use POST /usage/check.
 func (r *FeatureAccessResource) Get(ctx context.Context, code string, params *GetFeatureAccessParams) (*FeatureAccess, error) {
+	if params == nil {
+		params = &GetFeatureAccessParams{}
+	}
 	query := map[string]string{}
 	if params.CustomerID != "" {
 		query["customer_id"] = params.CustomerID
@@ -28,6 +31,9 @@ func (r *FeatureAccessResource) Get(ctx context.Context, code string, params *Ge
 
 // List a customer's feature access and current usage.
 func (r *FeatureAccessResource) List(ctx context.Context, params *ListFeatureAccessParams) (*FeatureAccessListResult, error) {
+	if params == nil {
+		params = &ListFeatureAccessParams{}
+	}
 	query := map[string]string{}
 	if params.CustomerID != "" {
 		query["customer_id"] = params.CustomerID

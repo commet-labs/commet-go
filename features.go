@@ -32,6 +32,9 @@ func (r *FeaturesResource) Get(ctx context.Context, code string) (*Feature, erro
 
 // Update a feature's name, description, or unit name. At least one field must be provided.
 func (r *FeaturesResource) Update(ctx context.Context, code string, params *UpdateFeatureParams) (*Feature, error) {
+	if params == nil {
+		params = &UpdateFeatureParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":        params.Name,
 		"description": params.Description,
@@ -52,6 +55,9 @@ func (r *FeaturesResource) List(ctx context.Context) (*FeaturesListResult, error
 
 // Create a new feature. Code must be lowercase alphanumeric with underscores.
 func (r *FeaturesResource) Create(ctx context.Context, params *CreateFeatureParams) (*Feature, error) {
+	if params == nil {
+		params = &CreateFeatureParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":        params.Name,
 		"code":        params.Code,

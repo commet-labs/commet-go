@@ -31,6 +31,9 @@ type CreditPacksResource struct {
 
 // Update a credit pack's name, description, credits, price, active status, or the plans that sell it.
 func (r *CreditPacksResource) Update(ctx context.Context, id string, params *UpdateCreditPackParams) (*CreditPack, error) {
+	if params == nil {
+		params = &UpdateCreditPackParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":        params.Name,
 		"description": params.Description,
@@ -54,6 +57,9 @@ func (r *CreditPacksResource) List(ctx context.Context) (*CreditPacksListResult,
 
 // Create a new credit pack.
 func (r *CreditPacksResource) Create(ctx context.Context, params *CreateCreditPackParams) (*CreditPack, error) {
+	if params == nil {
+		params = &CreateCreditPackParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":        params.Name,
 		"description": params.Description,

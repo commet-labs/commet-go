@@ -38,6 +38,9 @@ type UsageResource struct {
 
 // Check if a customer can consume a feature before actual consumption. Returns availability and cost estimates based on the plan's consumption model.
 func (r *UsageResource) Check(ctx context.Context, params *CheckUsageAvailabilityParams) (*UsageCheck, error) {
+	if params == nil {
+		params = &CheckUsageAvailabilityParams{}
+	}
 	body := buildBody(map[string]any{
 		"customer_id":  params.CustomerID,
 		"feature_code": params.FeatureCode,
@@ -48,6 +51,9 @@ func (r *UsageResource) Check(ctx context.Context, params *CheckUsageAvailabilit
 
 // Track a usage event for a metered feature. Deducts from balance/credits if applicable.
 func (r *UsageResource) Track(ctx context.Context, params *TrackUsageParams) (*UsageEvent, error) {
+	if params == nil {
+		params = &TrackUsageParams{}
+	}
 	body := buildBody(map[string]any{
 		"feature_code":       params.FeatureCode,
 		"customer_id":        params.CustomerID,
@@ -66,6 +72,9 @@ func (r *UsageResource) Track(ctx context.Context, params *TrackUsageParams) (*U
 
 // Set a metered feature's usage to an exact value for the current period. Use the Idempotency-Key header to make retries safe.
 func (r *UsageResource) Set(ctx context.Context, params *SetUsageParams) (*UsageAdjustment, error) {
+	if params == nil {
+		params = &SetUsageParams{}
+	}
 	body := buildBody(map[string]any{
 		"customer_id":  params.CustomerID,
 		"feature_code": params.FeatureCode,

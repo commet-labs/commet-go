@@ -15,6 +15,9 @@ type PortalResource struct {
 
 // Generate a customer portal URL. Exactly one identifier (email or customerId) is required.
 func (r *PortalResource) GetURL(ctx context.Context, params *RequestPortalAccessParams) (*PortalAccess, error) {
+	if params == nil {
+		params = &RequestPortalAccessParams{}
+	}
 	body := buildBody(map[string]any{
 		"email":       params.Email,
 		"customer_id": params.CustomerID,

@@ -42,6 +42,9 @@ func (r *PromoCodesResource) Get(ctx context.Context, id string) (*PromoCode, er
 
 // Update a promo code's billing interval, redemption limits, expiration, active status, or plan restrictions.
 func (r *PromoCodesResource) Update(ctx context.Context, id string, params *UpdatePromoCodeParams) (*PromoCode, error) {
+	if params == nil {
+		params = &UpdatePromoCodeParams{}
+	}
 	body := buildBody(map[string]any{
 		"billing_interval":    params.BillingInterval,
 		"max_redemptions":     params.MaxRedemptions,
@@ -55,6 +58,9 @@ func (r *PromoCodesResource) Update(ctx context.Context, id string, params *Upda
 
 // List promo codes with cursor-based pagination.
 func (r *PromoCodesResource) List(ctx context.Context, params *ListPromoCodesParams) (*PromoCodesListResult, error) {
+	if params == nil {
+		params = &ListPromoCodesParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -67,6 +73,9 @@ func (r *PromoCodesResource) List(ctx context.Context, params *ListPromoCodesPar
 
 // Create a distribution code for an existing Offer with one or more sequential discount phases. The code owns redemption restrictions.
 func (r *PromoCodesResource) Create(ctx context.Context, params *CreatePromoCodeParams) (*PromoCode, error) {
+	if params == nil {
+		params = &CreatePromoCodeParams{}
+	}
 	body := buildBody(map[string]any{
 		"code":                params.Code,
 		"offer_id":            params.OfferID,

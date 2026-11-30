@@ -30,6 +30,9 @@ func (r *MarketsResource) Get(ctx context.Context, id string) (*Market, error) {
 
 // Replace the name, countries, and metadata of a market.
 func (r *MarketsResource) Update(ctx context.Context, id string, params *UpdateMarketParams) (*Market, error) {
+	if params == nil {
+		params = &UpdateMarketParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":          params.Name,
 		"country_codes": params.CountryCodes,
@@ -50,6 +53,9 @@ func (r *MarketsResource) List(ctx context.Context) (*MarketsListResult, error) 
 
 // Create a reusable market without attaching it to a plan or price. Countries can belong to only one active market.
 func (r *MarketsResource) Create(ctx context.Context, params *CreateMarketParams) (*Market, error) {
+	if params == nil {
+		params = &CreateMarketParams{}
+	}
 	body := buildBody(map[string]any{
 		"name":          params.Name,
 		"country_codes": params.CountryCodes,

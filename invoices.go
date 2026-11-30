@@ -39,6 +39,9 @@ type InvoicesResource struct {
 
 // Generate a signed URL to download the invoice as a PDF. The URL expires after 7 days.
 func (r *InvoicesResource) GetDownloadURL(ctx context.Context, id string, params *DownloadInvoiceParams) (*InvoiceDownload, error) {
+	if params == nil {
+		params = &DownloadInvoiceParams{}
+	}
 	return parseDirectResponse[InvoiceDownload](r.http.post(ctx, fmt.Sprintf("/invoices/%s/download-links", id), map[string]any{}, params.IdempotencyKey))
 }
 
@@ -49,16 +52,25 @@ func (r *InvoicesResource) Get(ctx context.Context, id string) (*Invoice, error)
 
 // Send the invoice to the customer via email.
 func (r *InvoicesResource) Send(ctx context.Context, id string, params *SendInvoiceParams) (*SentInvoice, error) {
+	if params == nil {
+		params = &SendInvoiceParams{}
+	}
 	return parseDirectResponse[SentInvoice](r.http.post(ctx, fmt.Sprintf("/invoices/%s/send", id), map[string]any{}, params.IdempotencyKey))
 }
 
 // Deprecated: No longer changes the invoice. An invoice is paid when its charge settles: to collect a past-due subscription, reactivate it or send the customer a recovery link.
 func (r *InvoicesResource) UpdateStatus(ctx context.Context, id string, params *UpdateInvoiceStatusParams) (*struct{}, error) {
+	if params == nil {
+		params = &UpdateInvoiceStatusParams{}
+	}
 	return parseDirectResponse[struct{}](r.http.patch(ctx, fmt.Sprintf("/invoices/%s/status", id), map[string]any{}, params.IdempotencyKey))
 }
 
 // List invoices with cursor-based pagination. Filter by customer, status, or subscription.
 func (r *InvoicesResource) List(ctx context.Context, params *ListInvoicesParams) (*InvoicesListResult, error) {
+	if params == nil {
+		params = &ListInvoicesParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -80,6 +92,9 @@ func (r *InvoicesResource) List(ctx context.Context, params *ListInvoicesParams)
 
 // Create a one-off adjustment invoice and return the created invoice. Use a negative amount for a credit.
 func (r *InvoicesResource) CreateAdjustment(ctx context.Context, params *CreateAdjustmentInvoiceParams) (*Invoice, error) {
+	if params == nil {
+		params = &CreateAdjustmentInvoiceParams{}
+	}
 	body := buildBody(map[string]any{
 		"customer_id": params.CustomerID,
 		"amount":      params.Amount,

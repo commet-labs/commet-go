@@ -42,6 +42,9 @@ func (r *GeneratedWebhooksResource) Get(ctx context.Context, id string) (*Webhoo
 
 // Update a webhook endpoint. Only the provided fields change.
 func (r *GeneratedWebhooksResource) Update(ctx context.Context, id string, params *UpdateWebhookEndpointParams) (*Webhook, error) {
+	if params == nil {
+		params = &UpdateWebhookEndpointParams{}
+	}
 	body := buildBody(map[string]any{
 		"url":         params.URL,
 		"events":      params.Events,
@@ -59,11 +62,17 @@ func (r *GeneratedWebhooksResource) Delete(ctx context.Context, id string) (*Del
 
 // Send a test event to a webhook endpoint to verify connectivity.
 func (r *GeneratedWebhooksResource) Test(ctx context.Context, id string, params *TestWebhookEndpointParams) (*WebhookTest, error) {
+	if params == nil {
+		params = &TestWebhookEndpointParams{}
+	}
 	return parseDirectResponse[WebhookTest](r.http.post(ctx, fmt.Sprintf("/webhooks/%s/test", id), map[string]any{}, params.IdempotencyKey))
 }
 
 // List webhook endpoints with cursor-based pagination.
 func (r *GeneratedWebhooksResource) List(ctx context.Context, params *ListWebhookEndpointsParams) (*WebhooksListResult, error) {
+	if params == nil {
+		params = &ListWebhookEndpointsParams{}
+	}
 	query := map[string]string{}
 	if params.Cursor != nil {
 		query["cursor"] = *params.Cursor
@@ -76,6 +85,9 @@ func (r *GeneratedWebhooksResource) List(ctx context.Context, params *ListWebhoo
 
 // Create a new webhook endpoint. The response includes the signing secret which is only returned once.
 func (r *GeneratedWebhooksResource) Create(ctx context.Context, params *CreateWebhookEndpointParams) (*CreatedWebhook, error) {
+	if params == nil {
+		params = &CreateWebhookEndpointParams{}
+	}
 	body := buildBody(map[string]any{
 		"url":         params.URL,
 		"events":      params.Events,

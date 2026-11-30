@@ -13,7 +13,7 @@
   "platformDocumentation": {
     "source": "commet-labs/docs",
     "index": "platform-documentation.md",
-    "count": 98,
+    "count": 99,
     "entries": [
       "documentation/introduction.md",
       "documentation/create-api-key.md",
@@ -76,6 +76,7 @@
       "documentation/finance/acceptable-use.md",
       "documentation/finance/supported-countries.md",
       "documentation/finance/payouts-verification.md",
+      "documentation/finance/taxes.md",
       "documentation/finance/local-currency-taxes.md",
       "documentation/finance/merchant-of-record.md",
       "documentation/platform/organization-settings.md",
