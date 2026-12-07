@@ -54,8 +54,8 @@ func main() {
 
 	// Track AI token usage
 	model := "claude-sonnet-4-20250514"
-	inputTokens := int64(1000)
-	outputTokens := int64(500)
+	inputTokens := 1000
+	outputTokens := 500
 	client.Usage.Track(ctx, &commet.TrackUsageParams{
 		FeatureCode:  "ai_generation",
 		CustomerID:   customer.ID,
@@ -77,14 +77,13 @@ market, err := client.Markets.Create(ctx, &commet.CreateMarketParams{
 })
 
 durationCycles := 3
+percentage := 2500 // basis points: 2500 = 25%
 offer, err := client.Offers.Create(ctx, &commet.CreateOfferParams{
 	Name: "First three months at 25% off",
 	Phases: []commet.CreateOfferParamsPhasesItem{{
-		Value: commet.CreateOfferParamsPhasesItemVariant1{
-			Type:           "percentage",
-			DurationCycles: &durationCycles,
-			Percentage:     2500,
-		},
+		Type:           "percentage",
+		DurationCycles: &durationCycles,
+		Percentage:     &percentage,
 	}},
 })
 ```
