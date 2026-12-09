@@ -1,5 +1,14 @@
 # Changelog
 
+## 9.15.0
+
+- `Usage.Check` and `FeatureAccess.Get` answer for Commet when it does not answer: after the client's retries, a 5xx, a timeout or a network error returns a `UsageCheck` or `FeatureAccess` whose `Value` is `UsageCheckFallback` or `FeatureAccessFallback`, with `Allowed` and `Fallback` set to true plus the feature code (and the quantity) you sent, and no error. A 4xx and a cancelled context still return the error. Read it with `AsUsageCheckFallback()` or `AsFeatureAccessFallback()`.
+- `Plans.UpdateDraft` accepts volume prices: `CreditPurchaseTiers` for credit purchases and `TopUpTiers` for balance top-ups.
+- Payment methods include `PaymentMethodNequi`, accepted in `PaymentMethodTypes` when creating a subscription.
+- A usage check on an unlimited metered feature returns no `Remaining`: the metered `UsageCheck` variant's `Remaining` is now a `*float64`.
+- New error `service_unavailable` (503 with `Retry-After`) while Commet cannot reach its database; the client retries it like other 503s.
+- The bundled docs match the current documentation.
+
 ## 9.14.1
 
 - Every method accepts `nil` params, read as no params: `client.Customers.List(ctx, nil)` or `client.Subscriptions.Cancel(ctx, "sub_xxx", nil)` no longer panic.
