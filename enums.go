@@ -54,6 +54,7 @@ const (
 	PaymentMethodSmartpix    PaymentMethod = "smartpix"
 	PaymentMethodApplePay    PaymentMethod = "apple_pay"
 	PaymentMethodLink        PaymentMethod = "link"
+	PaymentMethodNequi       PaymentMethod = "nequi"
 )
 
 type PaymentProvider string

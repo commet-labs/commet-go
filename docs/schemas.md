@@ -49,6 +49,7 @@ Generated from Commet API version `2026-08-27`.
 - `"smartpix"`
 - `"apple_pay"`
 - `"link"`
+- `"nequi"`
 
 ### PaymentProvider
 
@@ -697,6 +698,14 @@ Discriminator: `Type`
 - `"usage"` → `FeatureAccessVariant2`
 - `"seats"` → `FeatureAccessVariant3`
 - `"quota"` → `FeatureAccessVariant4`
+
+### FeatureAccessFallback
+
+What the SDK returns in place of FeatureAccess when Commet does not answer: a 5xx, a timeout or a network error after the SDK's retries. Access is granted so an outage never blocks your product.
+
+- `Allowed` (`bool`, required) — Always true: the SDK grants access while Commet does not answer.
+- `Fallback` (`bool`, required) — Always true: the SDK built this answer because Commet did not answer.
+- `Code` (`string`, required) — The code the call sent.
 
 ### FeatureAccessListResult
 
@@ -2898,7 +2907,7 @@ Discriminator: `Status`
 - `AmountRefunded` (`int`, required) — Cumulative confirmed refunds in the payment currency’s smallest unit.
 - `Currency` (`string`, required)
 - `Provider` (`PaymentProvider`, required) — The payment provider the charge was routed to: stripe, commet, or dlocal.
-- `PaymentMethod` (`PaymentMethod | null`, required) — The method used for this charge: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `PaymentMethod` (`PaymentMethod | null`, required) — The method used for this charge: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `SubPaymentMethod` (`SubPaymentMethod | null`, required) — The source of funds for this charge, when reported by the provider. Null when unavailable or unknown.
 - `Status` (`TransactionStatus`, required)
 - `CustomerEmail` (`string | null`, required)
@@ -2922,7 +2931,7 @@ Discriminator: `Status`
 - `AmountRefunded` (`int`, required) — Cumulative confirmed refunds in the payment currency’s smallest unit.
 - `Currency` (`string`, required)
 - `Provider` (`PaymentProvider`, required) — The payment provider the charge was routed to: stripe, commet, or dlocal.
-- `PaymentMethod` (`PaymentMethod | null`, required) — The method used for this charge: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `PaymentMethod` (`PaymentMethod | null`, required) — The method used for this charge: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `SubPaymentMethod` (`SubPaymentMethod | null`, required) — The source of funds for this charge, when reported by the provider. Null when unavailable or unknown.
 - `Status` (`TransactionStatus`, required)
 - `CustomerEmail` (`string | null`, required)
@@ -3093,6 +3102,18 @@ Discriminator: `Type`
 - `CreditPurchaseUnitPrice` (`int | null`, optional)
 - `CreditPurchaseMinimum` (`int | null`, optional)
 - `TopUpMinimum` (`int | null`, optional)
+- `CreditPurchaseTiers` (`[]UpdatePlanDraftParamsRulesCreditPurchaseTiersItem`, optional) — Credits plans only. Volume prices for buying credits: a purchase that reaches fromQuantity pays its unitPrice on every credit. Below the first tier, and for overage, the price per credit applies. Each tier starts above creditPurchaseMinimum and the tier before it, and fromQuantity × unitPrice reaches the minimum charge. Sent, it replaces the tiers; [] removes them. Turning purchasesEnabled off removes them.
+- `TopUpTiers` (`[]UpdatePlanDraftParamsRulesTopUpTiersItem`, optional) — Balance plans only. Volume prices for balance top-ups: a top-up that reaches fromAmount is charged its amount × unitPrice, and the balance still receives the whole amount. Below the first tier a top-up charges what it adds. Each tier starts above topUpMinimum and the tier before it, and a currency the plan sells needs its exchange rate. Sent, it replaces the tiers; [] removes them. Turning purchasesEnabled off removes them.
+
+### UpdatePlanDraftParamsRulesCreditPurchaseTiersItem
+
+- `FromQuantity` (`int`, required) — Credits a purchase reaches to pay this price.
+- `UnitPrice` (`int`, required) — Price per credit in rate scale (10000 = $1.00), lower than creditPurchaseUnitPrice and than the tier before it.
+
+### UpdatePlanDraftParamsRulesTopUpTiersItem
+
+- `FromAmount` (`int`, required) — Balance a top-up reaches to pay this price, in USD cents. Other currencies convert it at the plan's exchange rate, like topUpMinimum.
+- `UnitPrice` (`int`, required) — What each 1.00 of balance costs, in rate scale (9000 charges 0.90), lower than the tier before it.
 
 ### UpdatePlanFeatureParamsOverage
 
@@ -3159,6 +3180,15 @@ Discriminator: `ConsumptionModel`
 - `"credits"` → `UsageCheckVariant2`
 - `"balance"` → `UsageCheckVariant3`
 
+### UsageCheckFallback
+
+What the SDK returns in place of UsageCheck when Commet does not answer: a 5xx, a timeout or a network error after the SDK's retries. Access is granted so an outage never blocks your product.
+
+- `Allowed` (`bool`, required) — Always true: the SDK grants access while Commet does not answer.
+- `Fallback` (`bool`, required) — Always true: the SDK built this answer because Commet did not answer.
+- `FeatureCode` (`string`, required) — The featureCode the call sent.
+- `Quantity` (`int`, required) — The quantity the call sent, or 1 when it sent none.
+
 ### UsageCheckVariant1
 
 - `Allowed` (`bool`, required)
@@ -3169,7 +3199,7 @@ Discriminator: `ConsumptionModel`
 - `Message` (`string`, optional)
 - `ConsumptionModel` (`string`, required)
 - `Current` (`float64`, required)
-- `Remaining` (`float64`, required)
+- `Remaining` (`float64 | null`, required) — null when unlimited is true.
 - `Unlimited` (`bool`, required)
 - `Included` (`float64`, required)
 - `OverageEnabled` (`bool`, required)

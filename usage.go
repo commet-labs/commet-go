@@ -36,7 +36,7 @@ type UsageResource struct {
 	http *httpClient
 }
 
-// Check if a customer can consume a feature before actual consumption. Returns availability and cost estimates based on the plan's consumption model.
+// Check if a customer can consume a feature before actual consumption. Returns availability and cost estimates based on the plan's consumption model. When Commet does not answer (a 5xx, a timeout or a network error after the retries), the SDK returns UsageCheckFallback with allowed and fallback set to true instead of failing, so an outage never blocks access.
 func (r *UsageResource) Check(ctx context.Context, params *CheckUsageAvailabilityParams) (*UsageCheck, error) {
 	if params == nil {
 		params = &CheckUsageAvailabilityParams{}
@@ -46,7 +46,20 @@ func (r *UsageResource) Check(ctx context.Context, params *CheckUsageAvailabilit
 		"feature_code": params.FeatureCode,
 		"quantity":     params.Quantity,
 	})
-	return parseDirectResponse[UsageCheck](r.http.post(ctx, "/usage/check", body, params.IdempotencyKey))
+	answer, err := parseDirectResponse[UsageCheck](r.http.post(ctx, "/usage/check", body, params.IdempotencyKey))
+	if isCommetUnavailable(err) {
+		fallback := UsageCheckFallback{
+			Allowed:     true,
+			Fallback:    true,
+			FeatureCode: params.FeatureCode,
+			Quantity:    1,
+		}
+		if params.Quantity != nil {
+			fallback.Quantity = *params.Quantity
+		}
+		return &UsageCheck{Value: fallback}, nil
+	}
+	return answer, err
 }
 
 // Track a usage event for a metered feature. Deducts from balance/credits if applicable.
