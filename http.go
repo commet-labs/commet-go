@@ -5,9 +5,11 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -43,6 +45,7 @@ type httpClient struct {
 	debug              bool
 	defaultTimeout     time.Duration
 	lastRequestMetrics *requestMetrics
+	sleep              func(time.Duration)
 }
 
 func newHTTPClient(origin string, apiKey string, apiVersion string, timeout time.Duration, retries int, telemetry bool, debug bool, customHTTPClient *http.Client) *httpClient {
@@ -59,6 +62,7 @@ func newHTTPClient(origin string, apiKey string, apiVersion string, timeout time
 		telemetryEnabled: telemetry,
 		debug:            debug,
 		defaultTimeout:   timeout,
+		sleep:            time.Sleep,
 	}
 }
 
@@ -214,7 +218,7 @@ func (h *httpClient) execute(ctx context.Context, method string, endpoint string
 			if h.debug {
 				fmt.Fprintf(os.Stderr, "[Commet SDK] Network error, retrying in %v (attempt %d/%d)\n", delay, attempt, h.maxRetries)
 			}
-			time.Sleep(delay)
+			h.sleep(delay)
 			return h.execute(ctx, method, endpoint, jsonBody, params, headers, opts, attempt+1)
 		}
 		return nil, fmt.Errorf("commet: request failed: %w", err)
@@ -230,7 +234,7 @@ func (h *httpClient) execute(ctx context.Context, method string, endpoint string
 			if h.debug {
 				fmt.Fprintf(os.Stderr, "[Commet SDK] Retrying in %v (attempt %d/%d)\n", delay, attempt, h.maxRetries)
 			}
-			time.Sleep(delay)
+			h.sleep(delay)
 			return h.execute(ctx, method, endpoint, jsonBody, params, headers, opts, attempt+1)
 		}
 	}
@@ -345,6 +349,26 @@ func parseDirectResponse[T any](raw *rawApiResponse, err error) (*T, error) {
 		return nil, err
 	}
 	return &response.Data, nil
+}
+
+// Commet did not answer: a 5xx (also one whose body is not JSON), a timeout or a
+// network error. A 4xx is an answer, a caller cancelling its own request is not
+// Commet failing to answer, and a request URL that does not parse never left the
+// caller.
+func isCommetUnavailable(err error) bool {
+	if err == nil || errors.Is(err, context.Canceled) {
+		return false
+	}
+	var apiError *CommetError
+	if errors.As(err, &apiError) {
+		return apiError.StatusCode >= 500
+	}
+	var transportError *url.Error
+	if errors.As(err, &transportError) {
+		return transportError.Op != "parse"
+	}
+	var networkError net.Error
+	return errors.Is(err, context.DeadlineExceeded) || errors.As(err, &networkError)
 }
 
 func (h *httpClient) handleError(
