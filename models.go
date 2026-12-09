@@ -642,6 +642,7 @@ type Feature struct {
 	Livemode    bool        `json:"livemode"`
 }
 
+// When Commet does not answer, the SDK sets Value to FeatureAccessFallback.
 type FeatureAccess struct {
 	Value any
 }
@@ -749,6 +750,19 @@ func (value FeatureAccess) AsFeatureAccessVariant3() (FeatureAccessVariant3, boo
 func (value FeatureAccess) AsFeatureAccessVariant4() (FeatureAccessVariant4, bool) {
 	decoded, ok := value.Value.(FeatureAccessVariant4)
 	return decoded, ok
+}
+
+func (value FeatureAccess) AsFeatureAccessFallback() (FeatureAccessFallback, bool) {
+	decoded, ok := value.Value.(FeatureAccessFallback)
+	return decoded, ok
+}
+
+// What the SDK returns in place of FeatureAccess when Commet does not answer: a 5xx, a timeout or a network error after the SDK's retries. Access is granted so an outage never blocks your product.
+// The SDK returns it as the Value of FeatureAccess.
+type FeatureAccessFallback struct {
+	Allowed  bool   `json:"allowed"`
+	Fallback bool   `json:"fallback"`
+	Code     string `json:"code"`
 }
 
 type FeatureAccessListResult struct {
@@ -4713,23 +4727,35 @@ type UpdatePlanDraftParamsPricesItem struct {
 }
 
 type UpdatePlanDraftParamsRules struct {
-	FreeIncludedCredits      *int    `json:"free_included_credits,omitempty"`
-	FreeIncludedBalance      *int    `json:"free_included_balance,omitempty"`
-	UnusedPlanCredits        *string `json:"unused_plan_credits,omitempty"`
-	MaxPlanCredits           *int    `json:"max_plan_credits,omitempty"`
-	UnlimitedPlanCredits     *bool   `json:"unlimited_plan_credits,omitempty"`
-	PlanCreditLimit          *int    `json:"plan_credit_limit,omitempty"`
-	PlanCreditLimitInterval  *string `json:"plan_credit_limit_interval,omitempty"`
-	UnusedPlanBalance        *string `json:"unused_plan_balance,omitempty"`
-	MaxPlanBalance           *int    `json:"max_plan_balance,omitempty"`
-	UnlimitedPlanBalance     *bool   `json:"unlimited_plan_balance,omitempty"`
-	PlanBalanceLimit         *int    `json:"plan_balance_limit,omitempty"`
-	PlanBalanceLimitInterval *string `json:"plan_balance_limit_interval,omitempty"`
-	BlockOnExhaustion        *bool   `json:"block_on_exhaustion,omitempty"`
-	PurchasesEnabled         *bool   `json:"purchases_enabled,omitempty"`
-	CreditPurchaseUnitPrice  *int    `json:"credit_purchase_unit_price,omitempty"`
-	CreditPurchaseMinimum    *int    `json:"credit_purchase_minimum,omitempty"`
-	TopUpMinimum             *int    `json:"top_up_minimum,omitempty"`
+	FreeIncludedCredits      *int                                                `json:"free_included_credits,omitempty"`
+	FreeIncludedBalance      *int                                                `json:"free_included_balance,omitempty"`
+	UnusedPlanCredits        *string                                             `json:"unused_plan_credits,omitempty"`
+	MaxPlanCredits           *int                                                `json:"max_plan_credits,omitempty"`
+	UnlimitedPlanCredits     *bool                                               `json:"unlimited_plan_credits,omitempty"`
+	PlanCreditLimit          *int                                                `json:"plan_credit_limit,omitempty"`
+	PlanCreditLimitInterval  *string                                             `json:"plan_credit_limit_interval,omitempty"`
+	UnusedPlanBalance        *string                                             `json:"unused_plan_balance,omitempty"`
+	MaxPlanBalance           *int                                                `json:"max_plan_balance,omitempty"`
+	UnlimitedPlanBalance     *bool                                               `json:"unlimited_plan_balance,omitempty"`
+	PlanBalanceLimit         *int                                                `json:"plan_balance_limit,omitempty"`
+	PlanBalanceLimitInterval *string                                             `json:"plan_balance_limit_interval,omitempty"`
+	BlockOnExhaustion        *bool                                               `json:"block_on_exhaustion,omitempty"`
+	PurchasesEnabled         *bool                                               `json:"purchases_enabled,omitempty"`
+	CreditPurchaseUnitPrice  *int                                                `json:"credit_purchase_unit_price,omitempty"`
+	CreditPurchaseMinimum    *int                                                `json:"credit_purchase_minimum,omitempty"`
+	TopUpMinimum             *int                                                `json:"top_up_minimum,omitempty"`
+	CreditPurchaseTiers      []UpdatePlanDraftParamsRulesCreditPurchaseTiersItem `json:"credit_purchase_tiers,omitempty"`
+	TopUpTiers               []UpdatePlanDraftParamsRulesTopUpTiersItem          `json:"top_up_tiers,omitempty"`
+}
+
+type UpdatePlanDraftParamsRulesCreditPurchaseTiersItem struct {
+	FromQuantity int `json:"from_quantity"`
+	UnitPrice    int `json:"unit_price"`
+}
+
+type UpdatePlanDraftParamsRulesTopUpTiersItem struct {
+	FromAmount int `json:"from_amount"`
+	UnitPrice  int `json:"unit_price"`
 }
 
 type UpdatePlanFeatureParamsOverage struct {
@@ -4783,6 +4809,7 @@ type UsageAdjustment struct {
 	Livemode      bool    `json:"livemode"`
 }
 
+// When Commet does not answer, the SDK sets Value to UsageCheckFallback.
 type UsageCheck struct {
 	Value any
 }
@@ -4872,6 +4899,20 @@ func (value UsageCheck) AsUsageCheckVariant3() (UsageCheckVariant3, bool) {
 	return decoded, ok
 }
 
+func (value UsageCheck) AsUsageCheckFallback() (UsageCheckFallback, bool) {
+	decoded, ok := value.Value.(UsageCheckFallback)
+	return decoded, ok
+}
+
+// What the SDK returns in place of UsageCheck when Commet does not answer: a 5xx, a timeout or a network error after the SDK's retries. Access is granted so an outage never blocks your product.
+// The SDK returns it as the Value of UsageCheck.
+type UsageCheckFallback struct {
+	Allowed     bool   `json:"allowed"`
+	Fallback    bool   `json:"fallback"`
+	FeatureCode string `json:"feature_code"`
+	Quantity    int    `json:"quantity"`
+}
+
 type UsageCheckVariant1 struct {
 	Allowed            bool     `json:"allowed"`
 	SubscriptionStatus string   `json:"subscription_status"`
@@ -4881,7 +4922,7 @@ type UsageCheckVariant1 struct {
 	Message            *string  `json:"message,omitempty"`
 	ConsumptionModel   string   `json:"consumption_model"`
 	Current            float64  `json:"current"`
-	Remaining          float64  `json:"remaining"`
+	Remaining          *float64 `json:"remaining"`
 	Unlimited          bool     `json:"unlimited"`
 	Included           float64  `json:"included"`
 	OverageEnabled     bool     `json:"overage_enabled"`

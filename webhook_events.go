@@ -893,6 +893,7 @@ type PayoutFailedData struct {
 }
 
 type WebhookEvent struct {
+	ID             string           `json:"id"`
 	Event          WebhookEventType `json:"event"`
 	Timestamp      string           `json:"timestamp"`
 	OrganizationID string           `json:"organizationId"`

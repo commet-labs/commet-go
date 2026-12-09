@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "github.com/commet-labs/commet-go/v9",
-  "packageVersion": "9.14.1",
+  "packageVersion": "9.15.0",
   "apiVersion": "2026-08-27",
   "entrypoint": "README.md",
   "gettingStarted": "getting-started.md",
@@ -118,7 +118,7 @@
   },
   "errorReferences": {
     "index": "errors/index.md",
-    "count": 100,
+    "count": 101,
     "entries": [
       {
         "code": "validation_error",
@@ -719,6 +719,12 @@
         "type": "internal_error",
         "documentation": "errors/internal_error.md",
         "canonicalUrl": "/docs/api-reference/2026-08-27/errors/internal_error.md"
+      },
+      {
+        "code": "service_unavailable",
+        "type": "internal_error",
+        "documentation": "errors/service_unavailable.md",
+        "canonicalUrl": "/docs/api-reference/2026-08-27/errors/service_unavailable.md"
       }
     ]
   },
