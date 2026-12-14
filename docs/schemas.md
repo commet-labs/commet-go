@@ -470,6 +470,11 @@ Discriminator: `Status`
 - `Credits` (`int`, required) — The most plan credits a subscription spends in one window.
 - `Interval` (`string`, required) — The window length: `day` is 24 hours and `week` is 7 days, starting at the time of day of the subscription's billing anchor.
 
+### CreatePlanParamsPurchaseExpiry
+
+- `Count` (`int`, required) — How many intervals after each purchase it expires, from 1 to 120 months.
+- `Interval` (`string`, required) — The interval: `month`. A purchase made on a day the expiry month does not have expires on that month's last day.
+
 ### CreatePlanParamsUnusedPlanBalance
 
 - `Type` (`string`, required) — `expire`: each reset replaces unused plan balance with the price's included balance. `roll_over`: unused plan balance rolls over: each reset adds the price's included balance to it.
@@ -1196,12 +1201,13 @@ Discriminator: `Type`
 - `IsDefault` (`bool`, required)
 - `IsFree` (`bool`, required)
 - `BlockOnExhaustion` (`bool | null`, required) — Credits and balance plans: true stops usage when the plan and purchased amounts run out; false lets usage continue and bills the missing amount as overage at the next renewal (credits at the price per credit). Trials and free plans always stop.
-- `UnusedPlanCredits` (`PlanUnusedPlanCredits | null`, required) — Credits plans only; null for other consumption models. What happens to unused plan credits at each reset. Purchased credits never expire and never count toward maxPlanCredits.
+- `UnusedPlanCredits` (`PlanUnusedPlanCredits | null`, required) — Credits plans only; null for other consumption models. What happens to unused plan credits at each reset. Purchased credits never count toward maxPlanCredits and expire only under purchaseExpiry.
 - `UnlimitedPlanCredits` (`bool | null`, required) — Credits plans only; null for other consumption models. true when the plan credits are unlimited: usage never spends them and only planCreditLimit caps it.
 - `PlanCreditLimit` (`PlanPlanCreditLimit | null`, required) — Credits plans only. The most plan credits a subscription spends per day or per week; null means no limit.
-- `UnusedPlanBalance` (`PlanUnusedPlanBalance | null`, required) — Balance plans only; null for other consumption models. What happens to unused plan balance at each reset. Purchased balance never expires and never counts toward maxPlanBalance.
+- `UnusedPlanBalance` (`PlanUnusedPlanBalance | null`, required) — Balance plans only; null for other consumption models. What happens to unused plan balance at each reset. Purchased balance never counts toward maxPlanBalance and expires only under purchaseExpiry.
 - `UnlimitedPlanBalance` (`bool | null`, required) — Balance plans only; null for other consumption models. true when the plan balance is unlimited: usage never spends it and only planBalanceLimit caps it.
 - `PlanBalanceLimit` (`PlanPlanBalanceLimit | null`, required) — Balance plans only. The most plan balance a subscription spends per day or per week, in USD cents; null means no limit.
+- `PurchaseExpiry` (`PlanPurchaseExpiry | null`, required) — Credits and balance plans. How long after each purchase the purchased credits or loaded balance expire; null means they never expire.
 - `SortOrder` (`int`, required)
 - `PlanGroupID` (`string | null`, required)
 - `Metadata` (`map[string]any | null`, required)
@@ -1838,6 +1844,11 @@ Discriminator: `Type`
 - `IncludedBalance` (`int | null`, required)
 - `AutoSynced` (`bool`, required)
 
+### PlanPurchaseExpiry
+
+- `Count` (`int`, required) — How many intervals after each purchase it expires, from 1 to 120 months.
+- `Interval` (`string`, required) — The interval: `month`. A purchase made on a day the expiry month does not have expires on that month's last day.
+
 ### PlanRegionalPricing
 
 - `PriceID` (`string`, required)
@@ -2436,8 +2447,14 @@ Discriminator: `Type`
 - `Included` (`float64`, required)
 - `Currency` (`string`, required)
 - `Plan` (`float64`, optional) — Plan balance left this period, in minor units. Spent first and replaced or rolled over at each reset; negative while overage is owed. Omitted when `unlimited` is true.
-- `Purchased` (`float64`, required) — Purchased balance in minor units: top-ups and manual adjustments. Spent after the plan balance and kept until the subscription ends.
+- `Purchased` (`float64`, required) — Purchased balance in minor units: top-ups and manual adjustments. Spent after the plan balance, soonest-expiring first, and kept until the subscription ends or, when the plan sets a purchaseExpiry, until each top-up's own expiry date.
+- `NextExpiration` (`SubscriptionBalanceNextExpiration | null`, required) — The purchased balance that expires next, in minor units, and its date. null when no purchased balance has an expiry date.
 - `Total` (`float64`, optional) — Balance available in minor units: `plan` plus `purchased`. Omitted when `unlimited` is true.
+
+### SubscriptionBalanceNextExpiration
+
+- `Amount` (`float64`, required) — What expires on that date: purchased credits, or balance in minor units of the subscription currency.
+- `ExpiresAt` (`string`, required) — When it expires: each purchase expires its plan's purchaseExpiry after it was credited.
 
 ### SubscriptionCancellation
 
@@ -2450,9 +2467,15 @@ Discriminator: `Type`
 - `Unlimited` (`bool`, required) — true when the plan credits are unlimited: usage never spends them and only the plan credit limit caps it.
 - `Remaining` (`float64`, optional) — Plan credits left. Kept for compatibility; equal to `plan`. Omitted when `unlimited` is true.
 - `Included` (`float64`, required)
-- `Purchased` (`float64`, required) — Purchased credits: purchases and manual adjustments. Spent after plan credits and kept until the subscription ends.
+- `Purchased` (`float64`, required) — Purchased credits: purchases and manual adjustments. Spent after plan credits, soonest-expiring first, and kept until the subscription ends or, when the plan sets a purchaseExpiry, until each purchase's own expiry date.
+- `NextExpiration` (`SubscriptionCreditsNextExpiration | null`, required) — The purchased credits that expire next and their date. null when no purchased credits have an expiry date.
 - `Plan` (`float64`, optional) — Plan credits left this period. Spent first and replaced or rolled over at each reset; negative while overage is owed. Omitted when `unlimited` is true.
 - `Total` (`float64`, optional) — Credits available: `plan` plus `purchased`. Omitted when `unlimited` is true.
+
+### SubscriptionCreditsNextExpiration
+
+- `Amount` (`float64`, required) — What expires on that date: purchased credits, or balance in minor units of the subscription currency.
+- `ExpiresAt` (`string`, required) — When it expires: each purchase expires its plan's purchaseExpiry after it was credited.
 
 ### SubscriptionCurrentPeriod
 
@@ -3085,6 +3108,7 @@ Discriminator: `Type`
 - `PlanBalanceLimitInterval` (`string | null`, optional)
 - `BlockOnExhaustion` (`bool`, optional)
 - `PurchasesEnabled` (`bool`, optional)
+- `PurchaseExpiry` (`UpdatePlanDraftParamsRulesPurchaseExpiry | null`, optional) — Credits and balance plans. How long after each purchase, top-up or positive manual adjustment the purchased credits or loaded balance expire; null makes them never expire. Subscribers keep their version's term until moved, and existing purchases keep their dates.
 - `CreditPurchaseUnitPrice` (`int | null`, optional)
 - `CreditPurchaseMinimum` (`int | null`, optional)
 - `TopUpMinimum` (`int | null`, optional)
@@ -3095,6 +3119,11 @@ Discriminator: `Type`
 
 - `FromQuantity` (`int`, required) — Credits a purchase reaches to pay this price.
 - `UnitPrice` (`int`, required) — Price per credit in rate scale (10000 = $1.00), lower than creditPurchaseUnitPrice and than the tier before it.
+
+### UpdatePlanDraftParamsRulesPurchaseExpiry
+
+- `Count` (`int`, required) — How many intervals after each purchase it expires, from 1 to 120 months.
+- `Interval` (`string`, required) — The interval: `month`. A purchase made on a day the expiry month does not have expires on that month's last day.
 
 ### UpdatePlanDraftParamsRulesTopUpTiersItem
 
@@ -3115,6 +3144,11 @@ Discriminator: `Type`
 
 - `Credits` (`int`, required) — The most plan credits a subscription spends in one window.
 - `Interval` (`string`, required) — The window length: `day` is 24 hours and `week` is 7 days, starting at the time of day of the subscription's billing anchor.
+
+### UpdatePlanParamsPurchaseExpiry
+
+- `Count` (`int`, required) — How many intervals after each purchase it expires, from 1 to 120 months.
+- `Interval` (`string`, required) — The interval: `month`. A purchase made on a day the expiry month does not have expires on that month's last day.
 
 ### UpdatePlanParamsUnusedPlanBalance
 
