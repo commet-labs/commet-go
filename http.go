@@ -20,7 +20,7 @@ import (
 	"unicode"
 )
 
-const version = "9.16.0"
+const version = "9.17.0"
 
 const productionBaseURL = "https://commet.co"
 
