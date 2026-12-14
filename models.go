@@ -162,7 +162,6 @@ type CreateApiKeyParamsPermissions struct {
 	PlanGroup    []string `json:"plan_group,omitempty"`
 	Feature      []string `json:"feature,omitempty"`
 	Addon        []string `json:"addon,omitempty"`
-	CreditPack   []string `json:"credit_pack,omitempty"`
 	Offer        []string `json:"offer,omitempty"`
 	PromoCode    []string `json:"promo_code,omitempty"`
 	MarketGroup  []string `json:"market_group,omitempty"`
@@ -172,6 +171,7 @@ type CreateApiKeyParamsPermissions struct {
 	TestClock    []string `json:"test_clock,omitempty"`
 	Organization []string `json:"organization,omitempty"`
 	APIKey       []string `json:"api_key,omitempty"`
+	CreditPack   []string `json:"credit_pack,omitempty"`
 }
 
 type CreateCustomerParamsAddress struct {
@@ -464,20 +464,6 @@ type CreditGrant struct {
 	CheckoutURL *string `json:"checkout_url,omitempty"`
 	Object      string  `json:"object"`
 	Livemode    bool    `json:"livemode"`
-}
-
-type CreditPack struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Description *string  `json:"description"`
-	Credits     int      `json:"credits"`
-	Price       int      `json:"price"`
-	PlanIds     []string `json:"plan_ids"`
-	IsActive    bool     `json:"is_active"`
-	CreatedAt   string   `json:"created_at"`
-	UpdatedAt   string   `json:"updated_at"`
-	Object      string   `json:"object"`
-	Livemode    bool     `json:"livemode"`
 }
 
 type CreditPackListItem struct {

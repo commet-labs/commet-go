@@ -214,34 +214,30 @@ func TestSetAllSeatsSendsMapBody(t *testing.T) {
 	}
 }
 
-// TestCreateCreditPackOmitsNilOptionalsAndKeepsZeroPrice guards the nil-pointer
-// omission for *bool IsActive while ensuring a legitimately-zero int (Price=0) is
-// still sent — buildBody must distinguish "unset pointer" from "zero value".
-func TestCreateCreditPackOmitsNilOptionalsAndKeepsZeroPrice(t *testing.T) {
-	client, captured := newWireServer(t, 200, `{"id":"cp_1","name":"Starter","credits":100,"price":0,"object":"credit_pack","livemode":true}`)
+// TestCreateAddonOmitsNilOptionalsAndKeepsZeroPrice guards the nil-pointer
+// omission for *string Description while ensuring a legitimately-zero int
+// (BasePrice=0) is still sent — buildBody must distinguish "unset pointer" from
+// "zero value".
+func TestCreateAddonOmitsNilOptionalsAndKeepsZeroPrice(t *testing.T) {
+	client, captured := newWireServer(t, 200, `{"id":"addon_1","name":"Free extra","slug":"free-extra","basePrice":0,"consumptionModel":"boolean","featureCode":"x","featureName":"X","object":"addon","livemode":true}`)
 
-	_, err := client.CreditPacks.Create(context.Background(), &CreateCreditPackParams{
-		Name:    "Starter",
-		Credits: 100,
-		Price:   0,
-		// IsActive nil on purpose.
+	_, err := client.Addons.Create(context.Background(), &CreateAddonParams{
+		Name:             "Free extra",
+		BasePrice:        0,
+		FeatureID:        "feat_1",
+		ConsumptionModel: "boolean",
+		// Description nil on purpose.
 	})
 	if err != nil {
 		t.Fatalf("Create: %v", err)
 	}
 
 	body := decodeBody(t, captured.Body)
-	if body["credits"] != float64(100) {
-		t.Errorf("credits = %v, want 100 (raw: %s)", body["credits"], captured.Body)
+	if body["basePrice"] != float64(0) {
+		t.Errorf("basePrice = %v, want 0 — zero int must still be sent (raw: %s)", body["basePrice"], captured.Body)
 	}
-	if body["price"] != float64(0) {
-		t.Errorf("price = %v, want 0 — zero int must still be sent (raw: %s)", body["price"], captured.Body)
-	}
-	if v, exists := body["isActive"]; exists {
-		t.Errorf("unset IsActive must be omitted, got %v (raw: %s)", v, captured.Body)
-	}
-	if _, exists := body["is_active"]; exists {
-		t.Errorf("snake_case is_active leaked: %s", captured.Body)
+	if v, exists := body["description"]; exists {
+		t.Errorf("unset Description must be omitted, got %v (raw: %s)", v, captured.Body)
 	}
 }
 
