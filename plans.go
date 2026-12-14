@@ -528,7 +528,7 @@ func (r *PlansResource) Delete(ctx context.Context, id string) (*DeletedObject, 
 	return parseDirectResponse[DeletedObject](r.http.delete(ctx, fmt.Sprintf("/plans/%s", id), nil, ""))
 }
 
-// List what changes from one version of a plan to another: prices, trials, features, rules, add-ons, credit packs and countries.
+// List what changes from one version of a plan to another: prices, trials, features, rules, add-ons and countries.
 func (r *PlansResource) CompareVersions(ctx context.Context, id string, versionID string, params *ComparePlanVersionsParams) (*PlanVersionComparison, error) {
 	if params == nil {
 		params = &ComparePlanVersionsParams{}
