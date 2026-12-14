@@ -1,5 +1,15 @@
 # Changelog
 
+## 9.16.0
+
+- Credit packs are retired. Customers buy credits by quantity at the plan's price per credit: `Subscriptions.PurchaseCredits` with `Quantity`. A purchase with `CreditPackID` is rejected with `credit_pack_not_found` and charges nothing.
+- `CreditPacks.List`, `CreditPacks.Create`, `CreditPacks.Update` and `CreditPacks.Delete` are deprecated. `List` always returns an empty list. `Create`, `Update` and `Delete` return `*struct{}`, and the API answers them with `410 endpoint_deprecated`.
+- Removed: the `CreditPack` type, and every field of `CreateCreditPackParams` and `UpdateCreditPackParams` except `IdempotencyKey`. Code that sets those fields no longer compiles; those calls already fail at the API.
+- The `credit_pack_unavailable` error no longer exists.
+- Plans return an empty `CreditPacks` list for every country, `Plans.UpdateDraft` only accepts an empty `CreditPackPrices`, and the `credits.purchased` webhook's `CreditPackName` reads `Credit purchase`.
+- `CreateApiKeyParamsPermissions` declares `CreditPack` last, after `APIKey`. Keyed struct literals are unaffected; an unkeyed literal must move that value to the end.
+- The bundled docs match the current documentation.
+
 ## 9.15.0
 
 - `Usage.Check` and `FeatureAccess.Get` answer for Commet when it does not answer: after the client's retries, a 5xx, a timeout or a network error returns a `UsageCheck` or `FeatureAccess` whose `Value` is `UsageCheckFallback` or `FeatureAccessFallback`, with `Allowed` and `Fallback` set to true plus the feature code (and the quantity) you sent, and no error. A 4xx and a cancelled context still return the error. Read it with `AsUsageCheckFallback()` or `AsFeatureAccessFallback()`.
