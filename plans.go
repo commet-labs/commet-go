@@ -152,6 +152,7 @@ type UpdatePlanParams struct {
 	UnusedPlanBalance    *UpdatePlanParamsUnusedPlanBalance `json:"unused_plan_balance,omitempty"`
 	UnlimitedPlanBalance *bool                              `json:"unlimited_plan_balance,omitempty"`
 	PlanBalanceLimit     *UpdatePlanParamsPlanBalanceLimit  `json:"plan_balance_limit,omitempty"`
+	PurchaseExpiry       *UpdatePlanParamsPurchaseExpiry    `json:"purchase_expiry,omitempty"`
 	BlockOnExhaustion    *bool                              `json:"block_on_exhaustion,omitempty"`
 	IsDefault            *bool                              `json:"is_default,omitempty"`
 	IdempotencyKey       string                             `json:"-"`
@@ -197,6 +198,7 @@ type CreatePlanParams struct {
 	UnusedPlanBalance    *CreatePlanParamsUnusedPlanBalance `json:"unused_plan_balance,omitempty"`
 	UnlimitedPlanBalance *bool                              `json:"unlimited_plan_balance,omitempty"`
 	PlanBalanceLimit     *CreatePlanParamsPlanBalanceLimit  `json:"plan_balance_limit,omitempty"`
+	PurchaseExpiry       *CreatePlanParamsPurchaseExpiry    `json:"purchase_expiry,omitempty"`
 	PlanGroupID          *string                            `json:"plan_group_id,omitempty"`
 	IsDefault            *bool                              `json:"is_default,omitempty"`
 	Metadata             map[string]any                     `json:"metadata,omitempty"`
@@ -517,6 +519,7 @@ func (r *PlansResource) Update(ctx context.Context, id string, params *UpdatePla
 		"unused_plan_balance":    params.UnusedPlanBalance,
 		"unlimited_plan_balance": params.UnlimitedPlanBalance,
 		"plan_balance_limit":     params.PlanBalanceLimit,
+		"purchase_expiry":        params.PurchaseExpiry,
 		"block_on_exhaustion":    params.BlockOnExhaustion,
 		"is_default":             params.IsDefault,
 	})
@@ -616,6 +619,7 @@ func (r *PlansResource) Create(ctx context.Context, params *CreatePlanParams) (*
 		"unused_plan_balance":    params.UnusedPlanBalance,
 		"unlimited_plan_balance": params.UnlimitedPlanBalance,
 		"plan_balance_limit":     params.PlanBalanceLimit,
+		"purchase_expiry":        params.PurchaseExpiry,
 		"plan_group_id":          params.PlanGroupID,
 		"is_default":             params.IsDefault,
 		"metadata":               params.Metadata,

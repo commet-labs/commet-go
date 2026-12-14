@@ -60,11 +60,13 @@ const (
 	EventCreditsLow                        WebhookEventType = "credits.low"
 	EventCreditsDepleted                   WebhookEventType = "credits.depleted"
 	EventCreditsExpired                    WebhookEventType = "credits.expired"
+	EventCreditsPurchaseExpired            WebhookEventType = "credits.purchase_expired"
 	EventBalanceGranted                    WebhookEventType = "balance.granted"
 	EventBalanceToppedUp                   WebhookEventType = "balance.topped_up"
 	EventBalanceLow                        WebhookEventType = "balance.low"
 	EventBalanceDepleted                   WebhookEventType = "balance.depleted"
 	EventBalanceExpired                    WebhookEventType = "balance.expired"
+	EventBalancePurchaseExpired            WebhookEventType = "balance.purchase_expired"
 	EventQuotaThresholdReached             WebhookEventType = "quota.threshold_reached"
 	EventQuotaExceeded                     WebhookEventType = "quota.exceeded"
 	EventSeatsUpdated                      WebhookEventType = "seats.updated"
@@ -702,9 +704,10 @@ type CreditsGrantedData struct {
 	CustomerID     string  `json:"customerId"`
 	Credits        float64 `json:"credits"`
 	Reason         string  `json:"reason"`
+	ExpiresAt      *string `json:"expiresAt"`
 }
 
-// Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.
+// Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits survive period resets, unlike plan credits, and expire only when the plan sets a purchaseExpiry. Plan-included credit grants fire credits.granted instead.
 type CreditsPurchasedData struct {
 	SubscriptionID string  `json:"subscriptionId"`
 	CustomerID     string  `json:"customerId"`
@@ -712,6 +715,7 @@ type CreditsPurchasedData struct {
 	InvoiceNumber  string  `json:"invoiceNumber"`
 	CreditPackName string  `json:"creditPackName"`
 	Credits        float64 `json:"credits"`
+	ExpiresAt      *string `json:"expiresAt"`
 }
 
 // Fired when a subscription's available credits (plan plus purchased) cross below 10% of their last refill: a period reset, a purchase or a manual adjustment. Emitted once per crossing, the same rule as balance.low.
@@ -730,8 +734,15 @@ type CreditsDepletedData struct {
 	RemainingCredits float64 `json:"remainingCredits"`
 }
 
-// Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits never expire and are not affected.
+// Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits are not affected: they expire only on their own date, with credits.purchase_expired.
 type CreditsExpiredData struct {
+	SubscriptionID string  `json:"subscriptionId"`
+	CustomerID     string  `json:"customerId"`
+	ExpiredCredits float64 `json:"expiredCredits"`
+}
+
+// Fired when purchased credits reach their expiry date on a plan with a purchaseExpiry: the credits left from each purchase or manual adjustment due that day are removed. Credits are spent from the purchase that expires soonest, so only what was not spent expires. Crossing a threshold also fires credits.low or credits.depleted, and an automatic top-up below its threshold buys credits.
+type CreditsPurchaseExpiredData struct {
 	SubscriptionID string  `json:"subscriptionId"`
 	CustomerID     string  `json:"customerId"`
 	ExpiredCredits float64 `json:"expiredCredits"`
@@ -744,9 +755,10 @@ type BalanceGrantedData struct {
 	Amount         float64 `json:"amount"`
 	Currency       string  `json:"currency"`
 	Reason         string  `json:"reason"`
+	ExpiresAt      *string `json:"expiresAt"`
 }
 
-// Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends.
+// Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends, or until its expiry date when the plan sets a purchaseExpiry.
 type BalanceToppedUpData struct {
 	SubscriptionID string  `json:"subscriptionId"`
 	CustomerID     string  `json:"customerId"`
@@ -754,6 +766,7 @@ type BalanceToppedUpData struct {
 	InvoiceNumber  string  `json:"invoiceNumber"`
 	Amount         float64 `json:"amount"`
 	Currency       string  `json:"currency"`
+	ExpiresAt      *string `json:"expiresAt"`
 }
 
 // Fired when a subscription's prepaid balance crosses below 10% of its last refill (period reset, top-up, or manual adjustment). Emitted once per crossing.
@@ -773,8 +786,16 @@ type BalanceDepletedData struct {
 	Currency       string  `json:"currency"`
 }
 
-// Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance never expires and is not affected.
+// Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance is not affected: it expires only on its own date, with balance.purchase_expired.
 type BalanceExpiredData struct {
+	SubscriptionID string  `json:"subscriptionId"`
+	CustomerID     string  `json:"customerId"`
+	ExpiredAmount  float64 `json:"expiredAmount"`
+	Currency       string  `json:"currency"`
+}
+
+// Fired when loaded balance reaches its expiry date on a plan with a purchaseExpiry: what is left of each top-up or manual adjustment due that day is removed. Loaded balance is spent from the top-up that expires soonest, so only what was not spent expires. Crossing a threshold also fires balance.low or balance.depleted, and an automatic top-up below its threshold loads balance.
+type BalancePurchaseExpiredData struct {
 	SubscriptionID string  `json:"subscriptionId"`
 	CustomerID     string  `json:"customerId"`
 	ExpiredAmount  float64 `json:"expiredAmount"`
@@ -1342,6 +1363,14 @@ func (e *WebhookEvent) AsCreditsExpired() (*CreditsExpiredData, error) {
 	return &d, nil
 }
 
+func (e *WebhookEvent) AsCreditsPurchaseExpired() (*CreditsPurchaseExpiredData, error) {
+	var d CreditsPurchaseExpiredData
+	if err := json.Unmarshal(e.Data, &d); err != nil {
+		return nil, err
+	}
+	return &d, nil
+}
+
 func (e *WebhookEvent) AsBalanceGranted() (*BalanceGrantedData, error) {
 	var d BalanceGrantedData
 	if err := json.Unmarshal(e.Data, &d); err != nil {
@@ -1376,6 +1405,14 @@ func (e *WebhookEvent) AsBalanceDepleted() (*BalanceDepletedData, error) {
 
 func (e *WebhookEvent) AsBalanceExpired() (*BalanceExpiredData, error) {
 	var d BalanceExpiredData
+	if err := json.Unmarshal(e.Data, &d); err != nil {
+		return nil, err
+	}
+	return &d, nil
+}
+
+func (e *WebhookEvent) AsBalancePurchaseExpired() (*BalancePurchaseExpiredData, error) {
+	var d BalancePurchaseExpiredData
 	if err := json.Unmarshal(e.Data, &d); err != nil {
 		return nil, err
 	}

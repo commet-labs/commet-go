@@ -429,6 +429,11 @@ type CreatePlanParamsPlanCreditLimit struct {
 	Interval string `json:"interval"`
 }
 
+type CreatePlanParamsPurchaseExpiry struct {
+	Count    int    `json:"count"`
+	Interval string `json:"interval"`
+}
+
 type CreatePlanParamsUnusedPlanBalance struct {
 	Type           string `json:"type"`
 	MaxPlanBalance *int   `json:"max_plan_balance,omitempty"`
@@ -1476,6 +1481,7 @@ type Plan struct {
 	UnusedPlanBalance    *PlanUnusedPlanBalance  `json:"unused_plan_balance"`
 	UnlimitedPlanBalance *bool                   `json:"unlimited_plan_balance"`
 	PlanBalanceLimit     *PlanPlanBalanceLimit   `json:"plan_balance_limit"`
+	PurchaseExpiry       *PlanPurchaseExpiry     `json:"purchase_expiry"`
 	SortOrder            int                     `json:"sort_order"`
 	PlanGroupID          *string                 `json:"plan_group_id"`
 	Metadata             map[string]any          `json:"metadata"`
@@ -2542,6 +2548,11 @@ type PlanPricesItemRegionalPricesItem struct {
 	AutoSynced      bool   `json:"auto_synced"`
 }
 
+type PlanPurchaseExpiry struct {
+	Count    int    `json:"count"`
+	Interval string `json:"interval"`
+}
+
 type PlanRegionalPricing struct {
 	PriceID   string                             `json:"price_id"`
 	Overrides []PlanRegionalPricingOverridesItem `json:"overrides"`
@@ -3584,13 +3595,19 @@ type SubscriptionAutoTopUpLastFailure struct {
 }
 
 type SubscriptionBalance struct {
-	Unlimited bool     `json:"unlimited"`
-	Remaining *float64 `json:"remaining,omitempty"`
-	Included  float64  `json:"included"`
-	Currency  string   `json:"currency"`
-	Plan      *float64 `json:"plan,omitempty"`
-	Purchased float64  `json:"purchased"`
-	Total     *float64 `json:"total,omitempty"`
+	Unlimited      bool                               `json:"unlimited"`
+	Remaining      *float64                           `json:"remaining,omitempty"`
+	Included       float64                            `json:"included"`
+	Currency       string                             `json:"currency"`
+	Plan           *float64                           `json:"plan,omitempty"`
+	Purchased      float64                            `json:"purchased"`
+	NextExpiration *SubscriptionBalanceNextExpiration `json:"next_expiration"`
+	Total          *float64                           `json:"total,omitempty"`
+}
+
+type SubscriptionBalanceNextExpiration struct {
+	Amount    float64 `json:"amount"`
+	ExpiresAt string  `json:"expires_at"`
 }
 
 type SubscriptionCancellation struct {
@@ -3600,12 +3617,18 @@ type SubscriptionCancellation struct {
 }
 
 type SubscriptionCredits struct {
-	Unlimited bool     `json:"unlimited"`
-	Remaining *float64 `json:"remaining,omitempty"`
-	Included  float64  `json:"included"`
-	Purchased float64  `json:"purchased"`
-	Plan      *float64 `json:"plan,omitempty"`
-	Total     *float64 `json:"total,omitempty"`
+	Unlimited      bool                               `json:"unlimited"`
+	Remaining      *float64                           `json:"remaining,omitempty"`
+	Included       float64                            `json:"included"`
+	Purchased      float64                            `json:"purchased"`
+	NextExpiration *SubscriptionCreditsNextExpiration `json:"next_expiration"`
+	Plan           *float64                           `json:"plan,omitempty"`
+	Total          *float64                           `json:"total,omitempty"`
+}
+
+type SubscriptionCreditsNextExpiration struct {
+	Amount    float64 `json:"amount"`
+	ExpiresAt string  `json:"expires_at"`
 }
 
 type SubscriptionCurrentPeriod struct {
@@ -4727,6 +4750,7 @@ type UpdatePlanDraftParamsRules struct {
 	PlanBalanceLimitInterval *string                                             `json:"plan_balance_limit_interval,omitempty"`
 	BlockOnExhaustion        *bool                                               `json:"block_on_exhaustion,omitempty"`
 	PurchasesEnabled         *bool                                               `json:"purchases_enabled,omitempty"`
+	PurchaseExpiry           *UpdatePlanDraftParamsRulesPurchaseExpiry           `json:"purchase_expiry,omitempty"`
 	CreditPurchaseUnitPrice  *int                                                `json:"credit_purchase_unit_price,omitempty"`
 	CreditPurchaseMinimum    *int                                                `json:"credit_purchase_minimum,omitempty"`
 	TopUpMinimum             *int                                                `json:"top_up_minimum,omitempty"`
@@ -4737,6 +4761,11 @@ type UpdatePlanDraftParamsRules struct {
 type UpdatePlanDraftParamsRulesCreditPurchaseTiersItem struct {
 	FromQuantity int `json:"from_quantity"`
 	UnitPrice    int `json:"unit_price"`
+}
+
+type UpdatePlanDraftParamsRulesPurchaseExpiry struct {
+	Count    int    `json:"count"`
+	Interval string `json:"interval"`
 }
 
 type UpdatePlanDraftParamsRulesTopUpTiersItem struct {
@@ -4756,6 +4785,11 @@ type UpdatePlanParamsPlanBalanceLimit struct {
 
 type UpdatePlanParamsPlanCreditLimit struct {
 	Credits  int    `json:"credits"`
+	Interval string `json:"interval"`
+}
+
+type UpdatePlanParamsPurchaseExpiry struct {
+	Count    int    `json:"count"`
 	Interval string `json:"interval"`
 }
 
