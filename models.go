@@ -164,7 +164,6 @@ type CreateApiKeyParamsPermissions struct {
 	Addon        []string `json:"addon,omitempty"`
 	Offer        []string `json:"offer,omitempty"`
 	PromoCode    []string `json:"promo_code,omitempty"`
-	MarketGroup  []string `json:"market_group,omitempty"`
 	Payment      []string `json:"payment,omitempty"`
 	Transaction  []string `json:"transaction,omitempty"`
 	Payout       []string `json:"payout,omitempty"`
@@ -172,6 +171,7 @@ type CreateApiKeyParamsPermissions struct {
 	Organization []string `json:"organization,omitempty"`
 	APIKey       []string `json:"api_key,omitempty"`
 	CreditPack   []string `json:"credit_pack,omitempty"`
+	MarketGroup  []string `json:"market_group,omitempty"`
 }
 
 type CreateCustomerParamsAddress struct {

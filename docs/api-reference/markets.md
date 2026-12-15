@@ -8,7 +8,7 @@ API version: `2026-08-27`
 
 `GET /markets/{id}` · operation `get-market`
 
-Get one reusable market.
+Deprecated. Markets are no longer available. Always returns 404.
 
 ### Parameters
 
@@ -24,14 +24,11 @@ Get one reusable market.
 
 `PATCH /markets/{id}` · operation `update-market`
 
-Replace the name, countries, and metadata of a market.
+Deprecated. Markets are no longer available. Always returns 410 without changing anything.
 
 ### Parameters
 
 - `ID` (`string`, required)
-- `Name` (`string`, required)
-- `CountryCodes` (`[]string`, required)
-- `Metadata` (`map[string]any`, optional)
 
 ### Request options
 
@@ -39,7 +36,7 @@ Replace the name, countries, and metadata of a market.
 
 ### Returns
 
-`Market`
+`void`
 
 ## Delete
 
@@ -47,7 +44,7 @@ Replace the name, countries, and metadata of a market.
 
 `DELETE /markets/{id}` · operation `delete-market`
 
-Delete an unused market. Markets referenced by prices or subscriptions cannot be deleted.
+Deprecated. Markets are no longer available. Always returns 410 without changing anything.
 
 ### Parameters
 
@@ -55,7 +52,7 @@ Delete an unused market. Markets referenced by prices or subscriptions cannot be
 
 ### Returns
 
-`DeletedObject`
+`void`
 
 ## List
 
@@ -63,7 +60,7 @@ Delete an unused market. Markets referenced by prices or subscriptions cannot be
 
 `GET /markets` · operation `list-markets`
 
-List reusable country groups that resolve market-specific prices independently from currency.
+Deprecated. Markets are no longer available. Always returns an empty list.
 
 ### Returns
 
@@ -75,13 +72,7 @@ List reusable country groups that resolve market-specific prices independently f
 
 `POST /markets` · operation `create-market`
 
-Create a reusable market without attaching it to a plan or price. Countries can belong to only one active market.
-
-### Parameters
-
-- `Name` (`string`, required)
-- `CountryCodes` (`[]string`, required)
-- `Metadata` (`map[string]any`, optional)
+Deprecated. Markets are no longer available. Always returns 410 without changing anything.
 
 ### Request options
 
@@ -89,4 +80,4 @@ Create a reusable market without attaching it to a plan or price. Countries can 
 
 ### Returns
 
-`Market`
+`void`

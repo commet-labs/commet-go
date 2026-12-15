@@ -441,7 +441,7 @@ func (r *PlansResource) DeleteRegionalPrices(ctx context.Context, id string, pri
 	return parseDirectResponse[DeletedPlanRegionalPricing](r.http.delete(ctx, fmt.Sprintf("/plans/%s/prices/%s/regional", id, priceID), nil, ""))
 }
 
-// Update a base price or market price variant. Removing a base market override is rejected while a variant depends on it. Offer terms are managed through Offers.
+// Update a plan price. Offer terms are managed through Offers.
 func (r *PlansResource) UpdatePrice(ctx context.Context, id string, priceID string, params *UpdatePlanPriceParams) (*PlanPrice, error) {
 	if params == nil {
 		params = &UpdatePlanPriceParams{}
@@ -464,7 +464,7 @@ func (r *PlansResource) DeletePrice(ctx context.Context, id string, priceID stri
 	return parseDirectResponse[DeletedObject](r.http.delete(ctx, fmt.Sprintf("/plans/%s/prices/%s", id, priceID), nil, ""))
 }
 
-// Add a base price or a selectable market price variant. Variants inherit their base price outside the markets they override. Configure introductory and promotional benefits through Offers.
+// Add a price for a billing interval. Configure introductory and promotional benefits through Offers.
 func (r *PlansResource) AddPrice(ctx context.Context, id string, params *AddPlanPriceParams) (*PlanPrice, error) {
 	if params == nil {
 		params = &AddPlanPriceParams{}
