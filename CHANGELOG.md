@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.18.0
+
+- Markets and price variants are retired. `Markets.Get`, `Markets.List`, `Markets.Create`, `Markets.Update` and `Markets.Delete` are deprecated: `List` returns an empty list, `Get` returns 404, and `Create`, `Update` and `Delete` send no body and return 410. `CreateMarketParams` and `UpdateMarketParams` keep only `IdempotencyKey`.
+- `MarketPrices` and `InheritsFromPriceID` on `Plans.AddPrice` and `Plans.UpdatePrice` are deprecated. Plan prices return `InheritsFromPriceID` nil and an empty `MarketPrices`.
+- The bundled docs match the current documentation.
+
 ## 9.17.0
 
 - Purchased credits and loaded balance can expire a number of months after each purchase. `Plans.Create`, `Plans.Update` and `Plans.UpdateDraft` (`Rules.PurchaseExpiry`) take `PurchaseExpiry` with `Count`, from 1 to 120, and `Interval` `"month"`. `Plan` returns `PurchaseExpiry`, nil when purchases never expire.
