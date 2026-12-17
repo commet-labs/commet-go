@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.19.0
+
+- A running trial can be extended: `Subscriptions.ExtendTrial` with `TrialEndsAt` moves its end to a later date, at most 730 days from now. Nothing is charged until the new date.
+- New webhook event `trial.extended` (`EventTrialExtended`), with `TrialExtendedData`.
+- Removed: the `payout.available` webhook event, with `EventPayoutAvailable`, `PayoutAvailableData` and `AsPayoutAvailable`. The event was never sent.
+- The bundled docs match the current documentation.
+
 ## 9.18.0
 
 - Markets and price variants are retired. `Markets.Get`, `Markets.List`, `Markets.Create`, `Markets.Update` and `Markets.Delete` are deprecated: `List` returns an empty list, `Get` returns 404, and `Create`, `Update` and `Delete` send no body and return 410. `CreateMarketParams` and `UpdateMarketParams` keep only `IdempotencyKey`.
