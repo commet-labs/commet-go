@@ -28,6 +28,7 @@ const (
 	EventTrialConverted                    WebhookEventType = "trial.converted"
 	EventTrialExpired                      WebhookEventType = "trial.expired"
 	EventTrialWillEnd                      WebhookEventType = "trial.will_end"
+	EventTrialExtended                     WebhookEventType = "trial.extended"
 	EventTrialCheckoutReady                WebhookEventType = "trial.checkout_ready"
 	EventCheckoutReady                     WebhookEventType = "checkout.ready"
 	EventPaymentReceived                   WebhookEventType = "payment.received"
@@ -74,7 +75,6 @@ const (
 	EventAddonActivated                    WebhookEventType = "addon.activated"
 	EventAddonDeactivated                  WebhookEventType = "addon.deactivated"
 	EventUsageRecorded                     WebhookEventType = "usage.recorded"
-	EventPayoutAvailable                   WebhookEventType = "payout.available"
 	EventPayoutCreated                     WebhookEventType = "payout.created"
 	EventPayoutPaid                        WebhookEventType = "payout.paid"
 	EventPayoutFailed                      WebhookEventType = "payout.failed"
@@ -315,6 +315,17 @@ type TrialWillEndData struct {
 	PlanID         string `json:"planId"`
 	PlanName       string `json:"planName"`
 	TrialEndsAt    string `json:"trialEndsAt"`
+}
+
+// Fired when a merchant extends a running trial. The extension costs nothing. At the new trialEndsAt, Commet charges the saved payment method or, without one, moves the customer to the default plan or cancels the subscription if there is no default plan. If the end moves to a different UTC day, trial.will_end can fire again 3 days before the new end.
+type TrialExtendedData struct {
+	SubscriptionID      string `json:"subscriptionId"`
+	CustomerID          string `json:"customerId"`
+	Status              string `json:"status"`
+	PlanID              string `json:"planId"`
+	PlanName            string `json:"planName"`
+	PreviousTrialEndsAt string `json:"previousTrialEndsAt"`
+	TrialEndsAt         string `json:"trialEndsAt"`
 }
 
 // Fired when a trial checkout link is ready to share with the customer. Completing this checkout saves a payment method and starts the trial (trial.started) — the customer is not charged until the trial ends. Not fired for a trial whose price requires no payment method, which starts without checkout.
@@ -869,12 +880,6 @@ type UsageRecordedData struct {
 	Ts             string  `json:"ts"`
 }
 
-// Organization-level event about YOUR money as the merchant. Fired when payment funds the provider was holding become available to pay out to your bank.
-type PayoutAvailableData struct {
-	AvailableAmount float64 `json:"availableAmount"`
-	Currency        string  `json:"currency"`
-}
-
 // Fired when a payout of your available balance is requested and the transfer toward your bank is initiated. The lifecycle continues with payout.paid or payout.failed.
 type PayoutCreatedData struct {
 	PayoutID        string          `json:"payoutId"`
@@ -1101,6 +1106,14 @@ func (e *WebhookEvent) AsTrialExpired() (*TrialExpiredData, error) {
 
 func (e *WebhookEvent) AsTrialWillEnd() (*TrialWillEndData, error) {
 	var d TrialWillEndData
+	if err := json.Unmarshal(e.Data, &d); err != nil {
+		return nil, err
+	}
+	return &d, nil
+}
+
+func (e *WebhookEvent) AsTrialExtended() (*TrialExtendedData, error) {
+	var d TrialExtendedData
 	if err := json.Unmarshal(e.Data, &d); err != nil {
 		return nil, err
 	}
@@ -1469,14 +1482,6 @@ func (e *WebhookEvent) AsAddonDeactivated() (*AddonDeactivatedData, error) {
 
 func (e *WebhookEvent) AsUsageRecorded() (*UsageRecordedData, error) {
 	var d UsageRecordedData
-	if err := json.Unmarshal(e.Data, &d); err != nil {
-		return nil, err
-	}
-	return &d, nil
-}
-
-func (e *WebhookEvent) AsPayoutAvailable() (*PayoutAvailableData, error) {
-	var d PayoutAvailableData
 	if err := json.Unmarshal(e.Data, &d); err != nil {
 		return nil, err
 	}

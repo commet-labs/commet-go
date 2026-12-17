@@ -64,6 +64,11 @@ type PurchaseCreditsParams struct {
 	IdempotencyKey string  `json:"-"`
 }
 
+type ExtendSubscriptionTrialParams struct {
+	TrialEndsAt    string `json:"trial_ends_at"`
+	IdempotencyKey string `json:"-"`
+}
+
 type ApplySubscriptionOfferParams struct {
 	OfferID        string  `json:"offer_id"`
 	ExpiresAt      *string `json:"expires_at,omitempty"`
@@ -164,7 +169,7 @@ func (r *SubscriptionsResource) DeactivateAddon(ctx context.Context, id string, 
 	return parseDirectResponse[DeletedSubscriptionAddon](r.http.delete(ctx, fmt.Sprintf("/subscriptions/%s/addons/%s", id, addonID), nil, ""))
 }
 
-// Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the activation and saves the method. Rejected with 409 subscription_not_active when the subscription is not active or trialing, before anything is charged, and with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable.
+// Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. During a trial, a prorated amount below the currency's minimum charge is not charged: with a saved payment method the add-on is active at once, and the first charge after the trial bills it in full. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the activation and saves the method. Rejected with 409 subscription_not_active when the subscription is not active or trialing, before anything is charged, and with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable.
 func (r *SubscriptionsResource) ActivateAddon(ctx context.Context, id string, params *ActivateAddonParams) (*SubscriptionAddon, error) {
 	if params == nil {
 		params = &ActivateAddonParams{}
@@ -276,6 +281,17 @@ func (r *SubscriptionsResource) PurchaseCredits(ctx context.Context, id string, 
 	return parseDirectResponse[CreditGrant](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/credits", id), body, params.IdempotencyKey))
 }
 
+// Move the end of a running trial to a later date. Nothing is charged until the new date: the first charge, or the move to the default plan when no payment method is saved, happens at the new trialEndsAt. Credits, balance and included usage keep refilling every month of the trial (every week on weekly plans) until the day it ends. Fires trial.extended.
+func (r *SubscriptionsResource) ExtendTrial(ctx context.Context, id string, params *ExtendSubscriptionTrialParams) (*Subscription, error) {
+	if params == nil {
+		params = &ExtendSubscriptionTrialParams{}
+	}
+	body := buildBody(map[string]any{
+		"trial_ends_at": params.TrialEndsAt,
+	})
+	return parseDirectResponse[Subscription](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/extend-trial", id), body, params.IdempotencyKey))
+}
+
 // Apply a direct Offer to a subscription. On a pending checkout it quotes or replaces the checkout discount, which starts after the plan price trial when there is one, and the existing checkout URL remains unchanged. On an active subscription it applies the Offer immediately with its discount phases starting at the next billing cycle; the call is rejected while another applied Offer still has active or upcoming discount phases.
 func (r *SubscriptionsResource) ApplyOffer(ctx context.Context, id string, params *ApplySubscriptionOfferParams) (*Subscription, error) {
 	if params == nil {
@@ -360,7 +376,7 @@ func (r *SubscriptionsResource) PreviewChange(ctx context.Context, id string, pa
 	return parseDirectResponse[PreviewChange](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/preview-change", id), body, params.IdempotencyKey))
 }
 
-// Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A past_due subscription without a payment method returns no_payment_method with the same recoveryUrl. A canceled subscription may apply an Offer by offerId; past-due recovery cannot.
+// Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. When the customer already has another open subscription, reactivating a canceled one is rejected with already_has_active_subscription and nothing is charged; a first payment left pending on another subscription is canceled instead, as creating a subscription does. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A past_due subscription without a payment method returns no_payment_method with the same recoveryUrl. A canceled subscription may apply an Offer by offerId; past-due recovery cannot.
 func (r *SubscriptionsResource) Reactivate(ctx context.Context, id string, params *ReactivateSubscriptionParams) (*ReactivatedSubscription, error) {
 	if params == nil {
 		params = &ReactivateSubscriptionParams{}

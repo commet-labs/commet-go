@@ -405,12 +405,12 @@ Discriminator: `Status`
 
 ### CreateOfferParamsPhasesItemAmountsItem
 
-- `Currency` (`string`, required)
+- `Currency` (`string`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.
 - `Amount` (`int`, required) — Amount in the currency's minor unit (for example, cents for USD).
 
 ### CreateOfferParamsPhasesItemPricesItem
 
-- `Currency` (`string`, required)
+- `Currency` (`string`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.
 - `Amount` (`int`, required) — Amount in the currency's minor unit (for example, cents for USD).
 
 ### CreatePlanExperimentParamsCurrenciesItem
@@ -1383,7 +1383,7 @@ Discriminator: `Type`
 - `TaxAmount` (`int`, required)
 - `NetAmount` (`int`, required)
 - `TotalCharged` (`int`, required)
-- `RemainingCreditBalance` (`int`, required)
+- `RemainingCreditBalance` (`int`, required) — Amount, in cents of the subscription's currency, that this change added to the customer's balance: credit for unused prepaid periods plus the credit left from the previous plan after paying the new one. 0 when nothing was added.
 
 ### PlanChangeVariant3CurrentPlan
 
@@ -3043,12 +3043,12 @@ Discriminator: `Type`
 
 ### UpdateOfferParamsPhasesItemAmountsItem
 
-- `Currency` (`string`, required)
+- `Currency` (`string`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.
 - `Amount` (`int`, required) — Amount in the currency's minor unit (for example, cents for USD).
 
 ### UpdateOfferParamsPhasesItemPricesItem
 
-- `Currency` (`string`, required)
+- `Currency` (`string`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.
 - `Amount` (`int`, required) — Amount in the currency's minor unit (for example, cents for USD).
 
 ### UpdatePlanDraftParamsCountriesItem
@@ -3170,7 +3170,7 @@ Discriminator: `Type`
 
 - `Currency` (`string`, required)
 - `Price` (`int`, required)
-- `IncludedBalance` (`int`, optional)
+- `IncludedBalance` (`int`, optional) — The balance included each period in this currency, in the currency's minor unit. Required when the plan's price includes a balance.
 
 ### UsageAdjustment
 

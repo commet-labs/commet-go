@@ -362,7 +362,7 @@ func (r *PlansResource) AddFeature(ctx context.Context, id string, params *AddPl
 	return parseDirectResponse[PlanFeature](r.http.post(ctx, fmt.Sprintf("/plans/%s/features", id), body, params.IdempotencyKey))
 }
 
-// Cancel a move for every subscriber who has not moved yet. They stay on their version; those already moved stay moved.
+// Cancel a move for every subscriber who has not moved yet. They stay on their version; those already moved stay moved. A completed move has nobody left to move and cannot be canceled.
 func (r *PlansResource) CancelMove(ctx context.Context, id string, moveID string, params *CancelPlanMoveParams) (*PlanMove, error) {
 	if params == nil {
 		params = &CancelPlanMoveParams{}
@@ -459,7 +459,7 @@ func (r *PlansResource) UpdatePrice(ctx context.Context, id string, priceID stri
 	return parseDirectResponse[PlanPrice](r.http.patch(ctx, fmt.Sprintf("/plans/%s/prices/%s", id, priceID), body, params.IdempotencyKey))
 }
 
-// Archive a price for new subscriptions. This publishes a new version of the plan; existing subscriptions that selected the price keep paying it on their version until moved.
+// Archive a price for new subscriptions. This publishes a new version of the plan; existing subscriptions that selected the price keep paying it on their version until moved. Returns 409 price_in_use if the new default price would no longer offer the group's signup trial without a payment method. Remove the signup trial from the plan group before retrying.
 func (r *PlansResource) DeletePrice(ctx context.Context, id string, priceID string) (*DeletedObject, error) {
 	return parseDirectResponse[DeletedObject](r.http.delete(ctx, fmt.Sprintf("/plans/%s/prices/%s", id, priceID), nil, ""))
 }
