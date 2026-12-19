@@ -44,6 +44,7 @@ type ChangePlanParams struct {
 	SuccessURL         *string `json:"success_url,omitempty"`
 	OfferID            *string `json:"offer_id,omitempty"`
 	PromoCode          *string `json:"promo_code,omitempty"`
+	CustomTrialDays    *int    `json:"custom_trial_days,omitempty"`
 	NewPlanID          *string `json:"new_plan_id,omitempty"`
 	PlanCode           *string `json:"plan_code,omitempty"`
 	PlanVersionID      *string `json:"plan_version_id,omitempty"`
@@ -102,6 +103,7 @@ type PreviewChangePlanParams struct {
 	BillingInterval *string `json:"billing_interval,omitempty"`
 	OfferID         *string `json:"offer_id,omitempty"`
 	PromoCode       *string `json:"promo_code,omitempty"`
+	CustomTrialDays *int    `json:"custom_trial_days,omitempty"`
 	PlanID          *string `json:"plan_id,omitempty"`
 	PlanCode        *string `json:"plan_code,omitempty"`
 	PlanVersionID   *string `json:"plan_version_id,omitempty"`
@@ -248,6 +250,7 @@ func (r *SubscriptionsResource) ChangePlan(ctx context.Context, id string, param
 		"success_url":          params.SuccessURL,
 		"offer_id":             params.OfferID,
 		"promo_code":           params.PromoCode,
+		"custom_trial_days":    params.CustomTrialDays,
 		"new_plan_id":          params.NewPlanID,
 		"plan_code":            params.PlanCode,
 		"plan_version_id":      params.PlanVersionID,
@@ -360,18 +363,19 @@ func (r *SubscriptionsResource) CreatePrepaidPeriodsCheckout(ctx context.Context
 	return parseDirectResponse[PrepaidPeriodsCheckout](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/prepaid-periods", id), body, params.IdempotencyKey))
 }
 
-// Preview proration details for an immediate plan change without applying it. Free-to-paid changes are never scheduled and the change-plan endpoint returns hosted checkout for them, except a change without offerId or promoCode to a price whose free trial needs no payment method, for a customer who never had that plan: it starts the trial at once, so the preview reports nothing due today. For paid plans, interval direction takes precedence: a longer interval is immediate and a shorter interval is scheduled. When the interval is unchanged, a higher-sort-order plan is immediate and a lower-sort-order plan is scheduled. A paid-to-free change is always scheduled. Returns credit, charge, and net amount. The target plan must belong to the same plan group as the current plan, otherwise a 400 with code `plans_not_in_same_group` is returned. A change between two free plans has nothing to prorate and returns a zero-amount estimate. Scheduled changes return a 400 with code `plan_change_scheduled`; apply those via the change-plan endpoint. Pass offerId to quote the destination plan with an Offer, or promoCode to quote it with the Offer of a promo code validated with the checkout's rules.
+// Preview proration details for an immediate plan change without applying it. Free-to-paid changes are never scheduled and the change-plan endpoint returns hosted checkout for them, except a change without offerId or promoCode to a price whose free trial needs no payment method, for a customer who never had that plan: it starts the trial at once, so the preview reports nothing due today. A free-to-paid change with customTrialDays above 0 starts a trial too and also reports nothing due today. For paid plans, interval direction takes precedence: a longer interval is immediate and a shorter interval is scheduled. When the interval is unchanged, a higher-sort-order plan is immediate and a lower-sort-order plan is scheduled. A paid-to-free change is always scheduled. Returns credit, charge, and net amount. The target plan must belong to the same plan group as the current plan, otherwise a 400 with code `plans_not_in_same_group` is returned. A change between two free plans has nothing to prorate and returns a zero-amount estimate. Scheduled changes return a 400 with code `plan_change_scheduled`; apply those via the change-plan endpoint. Pass offerId to quote the destination plan with an Offer, or promoCode to quote it with the Offer of a promo code validated with the checkout's rules.
 func (r *SubscriptionsResource) PreviewChange(ctx context.Context, id string, params *PreviewChangePlanParams) (*PreviewChange, error) {
 	if params == nil {
 		params = &PreviewChangePlanParams{}
 	}
 	body := buildBody(map[string]any{
-		"billing_interval": params.BillingInterval,
-		"offer_id":         params.OfferID,
-		"promo_code":       params.PromoCode,
-		"plan_id":          params.PlanID,
-		"plan_code":        params.PlanCode,
-		"plan_version_id":  params.PlanVersionID,
+		"billing_interval":  params.BillingInterval,
+		"offer_id":          params.OfferID,
+		"promo_code":        params.PromoCode,
+		"custom_trial_days": params.CustomTrialDays,
+		"plan_id":           params.PlanID,
+		"plan_code":         params.PlanCode,
+		"plan_version_id":   params.PlanVersionID,
 	})
 	return parseDirectResponse[PreviewChange](r.http.post(ctx, fmt.Sprintf("/subscriptions/%s/preview-change", id), body, params.IdempotencyKey))
 }
