@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.20.0
+
+- `Subscriptions.ChangePlan` and `Subscriptions.PreviewChange` accept `CustomTrialDays` (0 to 730) on a change from a free plan to a paid plan. It replaces the price's trial; when that trial needs a payment method, the response's `CheckoutURL` saves one with nothing charged and the trial starts then.
+- `Customers.Create` and `Customers.CreateBatch` with the `ExternalID` of a deleted customer create a new customer. The `customer_deleted` error code is retired.
+- The bundled docs match the current documentation.
+
 ## 9.19.0
 
 - A running trial can be extended: `Subscriptions.ExtendTrial` with `TrialEndsAt` moves its end to a later date, at most 730 days from now. Nothing is charged until the new date.
