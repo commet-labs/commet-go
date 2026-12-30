@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.21.0
+
+- `Subscriptions.ChangePlan` and `Subscriptions.PreviewChange` accept `Effective` (`"now"` or `"period_end"`) on a change between paid plans. With it, the new plan can be any paid plan of the organization, inside or outside the subscription's plan group. Without it, the plan group's order and the billing interval decide as before.
+- `PreviewChange` returns `CurrentPlanOverage` and `NewPlanExtraSeats` when `Effective` is `"now"`, and `EstimatedTotal` includes them.
+- `Offers.Update` returns `409 offer_terms_locked` when it changes the phases, prices or durations of an Offer that a checkout or subscription already used.
+- `Subscriptions.Cancel` with `Immediate` true also ends a subscription already scheduled to cancel.
+- The bundled docs match the current documentation.
+
 ## 9.20.0
 
 - `Subscriptions.ChangePlan` and `Subscriptions.PreviewChange` accept `CustomTrialDays` (0 to 730) on a change from a free plan to a paid plan. It replaces the price's trial; when that trial needs a payment method, the response's `CheckoutURL` saves one with nothing charged and the trial starts then.
