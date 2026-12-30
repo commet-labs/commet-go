@@ -375,7 +375,7 @@ Discriminator: `Status`
 
 ### CreatedSubscriptionScheduledPlanChange
 
-- `ChangeType` (`string`, required)
+- `ChangeType` (`string`, required) — plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; interval_change for a change of billing interval.
 - `NewPlanID` (`string | null`, required)
 - `NewPlanName` (`string | null`, required)
 - `NewBillingInterval` (`string | null`, required)
@@ -1342,7 +1342,7 @@ Discriminator: `Type`
 - `ID` (`string`, required)
 - `Scheduled` (`any`, required)
 - `ScheduledFor` (`string`, required)
-- `ChangeType` (`string`, required)
+- `ChangeType` (`string`, required) — subscription.plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; subscription.interval_change for a change of billing interval.
 - `CustomerID` (`string`, required)
 - `NewPlanID` (`string`, optional)
 - `NewPlanName` (`string`, optional)
@@ -2026,7 +2026,9 @@ Discriminator: `Type`
 - `Currency` (`string`, required)
 - `CurrentPlanCredit` (`int`, required)
 - `NewPlanCharge` (`int`, required)
-- `EstimatedTotal` (`int`, required)
+- `CurrentPlanOverage` (`int`, optional) — Extra usage of the current plan that the change charges. Returned when effective is now.
+- `NewPlanExtraSeats` (`int`, optional) — Seats above the new plan's included amount that the change charges. Returned when effective is now.
+- `EstimatedTotal` (`int`, required) — Amount before taxes and customer credit. With effective now it is newPlanCharge plus currentPlanOverage and newPlanExtraSeats, minus currentPlanCredit, and never below 0. Without effective it leaves out the extra usage and the extra seats.
 - `EffectiveDate` (`string`, required)
 - `DaysRemaining` (`int`, required)
 - `TotalDays` (`int`, required)
@@ -2731,7 +2733,7 @@ Discriminator: `Status`
 
 ### SubscriptionScheduledPlanChange
 
-- `ChangeType` (`string`, required)
+- `ChangeType` (`string`, required) — plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; interval_change for a change of billing interval.
 - `NewPlanID` (`string | null`, required)
 - `NewPlanName` (`string | null`, required)
 - `NewBillingInterval` (`string | null`, required)
@@ -2832,7 +2834,7 @@ Discriminator: `Status`
 
 ### SubscriptionSummaryScheduledPlanChange
 
-- `ChangeType` (`string`, required)
+- `ChangeType` (`string`, required) — plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; interval_change for a change of billing interval.
 - `NewPlanID` (`string | null`, required)
 - `NewPlanName` (`string | null`, required)
 - `NewBillingInterval` (`string | null`, required)
