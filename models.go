@@ -2840,18 +2840,20 @@ type PrepaidPeriodsCheckout struct {
 }
 
 type PreviewChange struct {
-	Currency          string                               `json:"currency"`
-	CurrentPlanCredit int                                  `json:"current_plan_credit"`
-	NewPlanCharge     int                                  `json:"new_plan_charge"`
-	EstimatedTotal    int                                  `json:"estimated_total"`
-	EffectiveDate     string                               `json:"effective_date"`
-	DaysRemaining     int                                  `json:"days_remaining"`
-	TotalDays         int                                  `json:"total_days"`
-	IsUpgrade         bool                                 `json:"is_upgrade"`
-	DeactivatedAddons []PreviewChangeDeactivatedAddonsItem `json:"deactivated_addons"`
-	OfferApplication  *PreviewChangeOfferApplication       `json:"offer_application,omitempty"`
-	Object            string                               `json:"object"`
-	Livemode          bool                                 `json:"livemode"`
+	Currency           string                               `json:"currency"`
+	CurrentPlanCredit  int                                  `json:"current_plan_credit"`
+	NewPlanCharge      int                                  `json:"new_plan_charge"`
+	CurrentPlanOverage *int                                 `json:"current_plan_overage,omitempty"`
+	NewPlanExtraSeats  *int                                 `json:"new_plan_extra_seats,omitempty"`
+	EstimatedTotal     int                                  `json:"estimated_total"`
+	EffectiveDate      string                               `json:"effective_date"`
+	DaysRemaining      int                                  `json:"days_remaining"`
+	TotalDays          int                                  `json:"total_days"`
+	IsUpgrade          bool                                 `json:"is_upgrade"`
+	DeactivatedAddons  []PreviewChangeDeactivatedAddonsItem `json:"deactivated_addons"`
+	OfferApplication   *PreviewChangeOfferApplication       `json:"offer_application,omitempty"`
+	Object             string                               `json:"object"`
+	Livemode           bool                                 `json:"livemode"`
 }
 
 type PreviewChangeDeactivatedAddonsItem struct {
